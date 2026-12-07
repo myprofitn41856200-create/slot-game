@@ -3,60 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>গেম ঘর - My Profit Mega Arena</title>
+    <title>গেম ঘর - My Profit Coin & Grid Arena</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
         :root {
-            --bg-dark: #040812;
-            --card-bg: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(10, 17, 34, 0.98));
-            --neon-cyan: #00f2ff;
-            --neon-gold: #ffcc00;
-            --gold-grad: linear-gradient(135deg, #ffe047, #ff9500);
-            --win-green: #22c55e;
-            --danger-red: #ef4444;
+            --bg-dark: #040811;
+            --card-bg: #0c1426;
+            --card-elev: #13203b;
+            --cyan: #00e5ff;
+            --gold: #ffcc00;
+            --gold-grad: linear-gradient(135deg, #ffe14d, #ff9900);
+            --green: #10b981;
+            --red: #ef4444;
+            --purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
         }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { box-sizing: border-box; }
 
         html, body {
             width: 100%;
-            min-height: 100dvh;
+            min-height: 100vh;
             margin: 0;
-            padding: 6px;
-            background: radial-gradient(circle at 50% 0%, #172554 0%, #070d1b 55%, #03060d 100%);
-            color: #ffffff;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 8px;
+            background: radial-gradient(circle at top, #132247 0%, #070d1c 52%, #03060c 100%);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             user-select: none;
             -webkit-user-select: none;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            overflow-x: hidden;
         }
 
         .arena-shell {
             width: 100%;
-            max-width: 460px;
-            margin: 0 auto;
-            padding: 10px 10px 12px 10px;
-            background: var(--card-bg);
+            max-width: 480px;
+            background: linear-gradient(160deg, rgba(13, 23, 45, 0.96), rgba(6, 11, 23, 0.98));
             border-radius: 20px;
-            border: 1.5px solid rgba(0, 242, 255, 0.45);
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border: 1.5px solid rgba(0, 229, 255, 0.45);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(0, 229, 255, 0.12);
+            padding: 11px;
             position: relative;
-            overflow: hidden;
         }
 
-        /* গ্লোবাল লাইভ উইন ফিড */
-        .live-ticker-bar {
-            background: rgba(2, 6, 23, 0.88);
-            border: 1px solid rgba(0, 242, 255, 0.25);
+        .auth-alert {
+            display: none;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.6);
+            color: #fecaca;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            text-align: center;
+            margin-bottom: 8px;
+            line-height: 1.45;
+        }
+
+        /* লাইভ ফিড ও স্ট্যাটাস */
+        .top-ticker {
+            background: rgba(2, 6, 14, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 10px;
             padding: 5px 8px;
             margin-bottom: 8px;
@@ -65,27 +76,30 @@
             justify-content: space-between;
             gap: 6px;
         }
-        .live-dot-tag {
-            display: inline-flex;
+        .ticker-left {
+            display: flex;
             align-items: center;
-            gap: 4px;
-            font-size: 9.5px;
+            gap: 6px;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .live-dot {
+            font-size: 9px;
             font-weight: 900;
             color: #f87171;
-            background: rgba(239, 68, 68, 0.16);
+            background: rgba(239, 68, 68, 0.15);
             border: 1px solid rgba(239, 68, 68, 0.4);
             padding: 2px 6px;
-            border-radius: 999px;
+            border-radius: 6px;
             white-space: nowrap;
+            animation: pulseDot 1.3s infinite;
         }
-        .live-dot-tag i {
-            font-size: 6px;
-            animation: livePulse 1s infinite;
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
         }
-        @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
         .ticker-msg {
-            flex: 1;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #4ade80;
             white-space: nowrap;
@@ -93,514 +107,456 @@
             text-overflow: ellipsis;
             transition: opacity 0.3s ease;
         }
-        .online-badge {
-            font-size: 9.5px;
+        .sync-tag {
+            font-size: 9px;
             font-weight: 800;
-            color: var(--neon-cyan);
-            background: rgba(0, 242, 255, 0.12);
-            border: 1px solid rgba(0, 242, 255, 0.32);
+            color: var(--cyan);
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.35);
             padding: 2px 7px;
             border-radius: 999px;
             white-space: nowrap;
         }
 
-        /* হেডার ও ব্যালেন্স পিল */
+        /* হেডার ও কয়েন / মেইন ব্যালেন্স */
         .arena-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
             gap: 6px;
+            margin-bottom: 8px;
         }
         .arena-title {
             margin: 0;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 900;
             background: var(--gold-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 0.3px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        .header-pills {
+        .bal-pills {
             display: flex;
             align-items: center;
             gap: 5px;
         }
-        .main-wallet-pill {
-            font-size: 11px;
+        .bal-pill {
+            font-size: 10.5px;
             font-weight: 800;
-            color: var(--neon-gold);
-            background: rgba(255, 204, 0, 0.12);
-            border: 1px solid rgba(255, 204, 0, 0.4);
             padding: 4px 8px;
             border-radius: 9px;
             white-space: nowrap;
         }
-        .icon-mini-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 1px solid rgba(0, 242, 255, 0.35);
-            background: rgba(0, 242, 255, 0.12);
-            color: var(--neon-cyan);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            cursor: pointer;
+        .pill-main {
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.38);
+            color: var(--cyan);
+        }
+        .pill-coin {
+            background: rgba(255, 204, 0, 0.14);
+            border: 1px solid rgba(255, 204, 0, 0.45);
+            color: var(--gold);
         }
 
-        /* ব্যালেন্স ও টার্নওভার কার্ড */
+        /* ৩-কার্ড ওয়ালেট বার: কয়েন ব্যালেন্স, আনুমানিক মূল্য, টার্নওভার */
         .wallet-strip {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
-            margin-bottom: 7px;
-        }
-        .wallet-box {
-            background: rgba(5, 10, 20, 0.72);
-            border: 1px solid rgba(0, 242, 255, 0.25);
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: rgba(3, 7, 18, 0.72);
+            border: 1px solid rgba(0, 229, 255, 0.22);
             border-radius: 12px;
-            padding: 7px 8px;
+            padding: 7px 6px;
+            margin-bottom: 8px;
             text-align: center;
-            position: relative;
         }
-        .wallet-box.win-flash {
-            border-color: var(--neon-gold);
-            box-shadow: 0 0 18px rgba(255, 204, 0, 0.45);
-        }
-        .w-lbl {
-            font-size: 9.5px;
-            color: #94a3b8;
+        .w-box-label {
+            font-size: 9px;
+            color: var(--text-muted);
             font-weight: 700;
         }
-        .w-val {
-            font-size: 16px;
+        .w-box-val {
+            font-size: 13px;
             font-weight: 900;
-            color: #4ade80;
             margin-top: 2px;
-            transition: transform 0.15s ease;
-        }
-        .w-val.counting {
-            color: #fde047;
-            transform: scale(1.08);
-            text-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
         }
 
-        /* কুইক ডিপোজিট রো */
-        .quick-dep-row {
+        /* কয়েন কেনার কুইক বাটন (মেইন ব্যালেন্স -> কয়েন) */
+        .buy-coin-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 5px;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
-        .dep-chip {
-            background: linear-gradient(145deg, rgba(0, 242, 255, 0.14), rgba(14, 165, 233, 0.08));
-            border: 1px solid rgba(0, 242, 255, 0.4);
-            color: var(--neon-cyan);
-            border-radius: 8px;
-            padding: 6px 2px;
-            font-size: 11px;
+        .btn-buy-coin {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.08));
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+            border-radius: 9px;
+            padding: 6px 3px;
+            font-size: 10px;
             font-weight: 800;
             cursor: pointer;
-            transition: 0.18s;
+            transition: transform 0.15s ease, background 0.2s ease;
+            line-height: 1.25;
         }
-        .dep-chip:active:not(:disabled) {
-            background: var(--neon-cyan);
-            color: #040812;
-            transform: scale(0.96);
+        .btn-buy-coin:active:not(:disabled) {
+            transform: scale(0.95);
+            background: rgba(16, 185, 129, 0.32);
         }
-        .dep-chip:disabled {
+        .btn-buy-coin:disabled {
             opacity: 0.45;
             cursor: not-allowed;
         }
 
-        /* টার্নওভার প্রোগ্রেস বার */
+        /* টার্নওভার প্রোগ্রেস */
         .turnover-strip {
-            background: rgba(5, 10, 20, 0.75);
-            border: 1px dashed rgba(245, 158, 11, 0.45);
-            border-radius: 9px;
-            padding: 5px 8px;
-            margin-bottom: 7px;
+            background: rgba(2, 6, 15, 0.75);
+            border: 1px dashed rgba(251, 191, 36, 0.45);
+            border-radius: 10px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
         }
-        .t-head {
+        .turnover-head {
             display: flex;
             justify-content: space-between;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 9.5px;
             color: #cbd5e1;
+            font-weight: 700;
             margin-bottom: 4px;
         }
-        .t-track {
+        .prog-track {
             width: 100%;
-            height: 6px;
+            height: 5px;
             background: #1e293b;
             border-radius: 999px;
             overflow: hidden;
         }
-        .t-fill {
-            width: 0%;
+        .prog-fill {
             height: 100%;
-            background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
+            width: 0%;
+            background: linear-gradient(90deg, #ef4444, #ffcc00, #10b981);
             transition: width 0.35s ease;
         }
 
-        /* ১২-ডাইস (4x3 গ্রিড) মেগা বোর্ড ও মাল্টিপ্লায়ার ফ্লাইট */
-        .board-wrapper {
-            position: relative;
-            background: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
-            border: 2px solid rgba(255, 204, 0, 0.45);
-            border-radius: 16px;
-            padding: 8px;
-            margin-bottom: 7px;
-            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 242, 255, 0.14);
-        }
-        .paytable-mini {
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-            gap: 3px;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 8px;
-            padding: 4px 4px;
-            margin-bottom: 7px;
-            font-size: 9.5px;
-            color: #e2e8f0;
-            font-weight: 700;
-        }
-        .paytable-mini span b {
-            color: var(--neon-gold);
-        }
-
-        .dice-grid-12 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            position: relative;
-        }
-        .dice-cell {
-            aspect-ratio: 1 / 0.88;
-            min-height: 52px;
-            background: linear-gradient(160deg, #1e293b, #0f172a);
-            border: 1.5px solid rgba(148, 163, 184, 0.35);
-            border-radius: 11px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.5);
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-            overflow: hidden;
-        }
-        .dice-face {
-            font-size: 26px;
-            line-height: 1;
-            transition: transform 0.15s ease;
-        }
-        .dice-mult-tag {
-            font-size: 8.5px;
-            font-weight: 900;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-        .dice-cell.rolling .dice-face {
-            animation: diceTumble 0.14s infinite linear;
-            filter: blur(1px);
-        }
-        @keyframes diceTumble {
-            0% { transform: rotate(-18deg) scale(0.92); }
-            50% { transform: rotate(18deg) scale(1.1); }
-            100% { transform: rotate(-18deg) scale(0.92); }
-        }
-        .dice-cell.win-cell {
-            background: linear-gradient(145deg, #b45309, #78350f);
-            border-color: #fde047;
-            box-shadow: 0 0 18px rgba(250, 204, 21, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.45);
-            animation: winCellBounce 0.55s ease infinite alternate;
-            z-index: 3;
-        }
-        .dice-cell.win-cell .dice-mult-tag {
-            color: #fef08a;
-        }
-        @keyframes winCellBounce {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.06); }
-        }
-
-        /* অত্যাধুনিক গুণন (Multiplier) ফ্লাইং ও ব্লাস্ট ওভারলে */
-        .multiplier-stage {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-            overflow: hidden;
-        }
-        .mult-orb {
-            display: none;
-            padding: 8px 18px;
-            border-radius: 999px;
-            background: radial-gradient(circle, #fde047 0%, #f59e0b 65%, #b45309 100%);
-            color: #040812;
-            font-size: 26px;
-            font-weight: 950;
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 0 30px #facc15, 0 0 60px rgba(245, 158, 11, 0.85);
-            animation: multPopZoom 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-        }
-        @keyframes multPopZoom {
-            0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
-            60% { transform: scale(1.22) rotate(4deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-
-        /* সিঁড়ি বাই সিঁড়ি টাকা যোগ হওয়ার লাইভ ক্যাসকেড পিল */
-        .cascade-counter-banner {
-            display: none;
-            margin-top: 6px;
-            padding: 6px 14px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, rgba(6, 78, 59, 0.95), rgba(15, 23, 42, 0.96));
-            border: 1.5px solid #4ade80;
-            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.55);
-            text-align: center;
-            animation: tierPulse 0.45s ease infinite alternate;
-        }
-        .cascade-counter-banner.tier-silver {
-            border-color: #38bdf8;
-            box-shadow: 0 8px 28px rgba(56, 189, 248, 0.65);
-        }
-        .cascade-counter-banner.tier-gold {
-            border-color: #facc15;
-            background: linear-gradient(135deg, rgba(120, 53, 15, 0.96), rgba(15, 23, 42, 0.98));
-            box-shadow: 0 8px 32px rgba(250, 204, 21, 0.75);
-        }
-        .cascade-counter-banner.tier-mega {
-            border-color: #f43f5e;
-            background: linear-gradient(135deg, rgba(136, 19, 55, 0.96), rgba(15, 23, 42, 0.98));
-            box-shadow: 0 8px 36px rgba(244, 63, 94, 0.85);
-        }
-        @keyframes tierPulse {
-            0% { transform: scale(0.98); }
-            100% { transform: scale(1.04); }
-        }
-        .cascade-tier-label {
-            font-size: 9.5px;
-            font-weight: 900;
-            color: #fde047;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-        }
-        .cascade-amt-val {
-            font-size: 22px;
-            font-weight: 950;
-            color: #ffffff;
-            line-height: 1.15;
-        }
-
-        .floating-coin-pip {
-            position: absolute;
-            font-size: 16px;
-            font-weight: 900;
-            color: #fde047;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-            pointer-events: none;
-            animation: coinFloatUp 0.75s ease-out forwards;
-            z-index: 25;
-        }
-        @keyframes coinFloatUp {
-            0% { transform: translateY(10px) scale(0.7); opacity: 1; }
-            100% { transform: translateY(-48px) scale(1.25); opacity: 0; }
-        }
-
-        /* স্ট্যাটাস মেসেজ বার */
-        .status-strip {
-            min-height: 22px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--neon-gold);
-            margin-bottom: 7px;
-            padding: 3px 6px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        /* স্মার্ট বাজি নির্বাচন প্যানেল (৳১০ - ৳১০০০+ ও কাস্টমাইজ) */
-        .bet-selector-card {
-            background: rgba(5, 10, 20, 0.82);
-            border: 1px solid rgba(0, 242, 255, 0.25);
+        /* গুণন লক ও মাল্টিপ্লায়ার কন্ট্রোল বার */
+        .mult-lock-bar {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(168, 85, 247, 0.45);
             border-radius: 12px;
-            padding: 7px;
+            padding: 7px 8px;
             margin-bottom: 8px;
         }
-        .bet-top-bar {
+        .mult-top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 6px;
             gap: 6px;
+            margin-bottom: 6px;
         }
-        .active-bet-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: linear-gradient(135deg, rgba(255, 204, 0, 0.18), rgba(245, 158, 11, 0.1));
-            border: 1px solid rgba(255, 204, 0, 0.55);
-            color: var(--neon-gold);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 12px;
+        .mult-badge {
+            font-size: 11px;
             font-weight: 900;
-            transition: transform 0.2s ease;
+            color: var(--gold);
+            background: rgba(255, 204, 0, 0.12);
+            border: 1px solid rgba(255, 204, 0, 0.35);
+            padding: 3px 8px;
+            border-radius: 8px;
         }
-        .active-bet-pill.bet-pop {
-            animation: betSelectPop 0.32s ease;
-        }
-        @keyframes betSelectPop {
-            0% { transform: scale(0.88); }
-            55% { transform: scale(1.12); box-shadow: 0 0 14px rgba(255, 204, 0, 0.65); }
-            100% { transform: scale(1); }
-        }
-        .bet-custom-trigger {
-            background: rgba(0, 242, 255, 0.14);
-            border: 1px solid rgba(0, 242, 255, 0.4);
-            color: var(--neon-cyan);
-            font-size: 10.5px;
+        .lock-toggle-btn {
+            font-size: 10px;
             font-weight: 800;
             padding: 4px 9px;
             border-radius: 8px;
+            border: 1px solid rgba(168, 85, 247, 0.6);
+            background: rgba(168, 85, 247, 0.18);
+            color: #e9d5ff;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.2s;
+        }
+        .lock-toggle-btn.locked {
+            background: linear-gradient(135deg, #a855f7, #7e22ce);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+        }
+        .mult-chips-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+        .mult-chip {
+            background: rgba(5, 10, 20, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #cbd5e1;
+            border-radius: 7px;
+            padding: 4px 2px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.18s;
+        }
+        .mult-chip.active {
+            background: var(--gold-grad);
+            color: #050a14;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.45);
         }
 
-        /* হরাইজন্টাল কম্প্যাক্ট বেট চিপ স্লাইডার */
-        .bet-chips-scroller {
+        /* ১৬-ঘর (4x4) অ্যাডভান্সড কয়েন গ্রিড বোর্ড (সব স্ক্রিনে ফিট) */
+        .grid-arena-box {
+            background: #040812;
+            border: 2px solid rgba(0, 229, 255, 0.35);
+            border-radius: 15px;
+            padding: 8px;
+            margin-bottom: 8px;
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+            position: relative;
+        }
+        .cells-grid-16 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .grid-cell {
+            aspect-ratio: 1 / 1.02;
+            min-height: 54px;
+            max-height: 74px;
+            background: linear-gradient(160deg, #172542, #0b1324);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 10px;
             display: flex;
-            gap: 5px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .cell-symbol {
+            font-size: clamp(20px, 5.2vw, 28px);
+            line-height: 1;
+            transition: transform 0.25s ease;
+        }
+        .cell-mult-tag {
+            font-size: 8.5px;
+            font-weight: 900;
+            color: var(--cyan);
+            margin-top: 2px;
+            opacity: 0.9;
+        }
+        .grid-cell.spinning-cell .cell-symbol {
+            animation: cellShuffle 0.11s linear infinite;
+            filter: blur(1.2px);
+        }
+        @keyframes cellShuffle {
+            0% { transform: translateY(-10px) scale(0.92); }
+            50% { transform: translateY(10px) scale(1.06); }
+            100% { transform: translateY(-10px) scale(0.92); }
+        }
+        .grid-cell.cell-hit {
+            border-color: var(--gold) !important;
+            background: linear-gradient(155deg, rgba(255, 204, 0, 0.28), rgba(180, 83, 9, 0.35)) !important;
+            box-shadow: 0 0 14px rgba(255, 204, 0, 0.55);
+            animation: cellPop 0.45s ease;
+        }
+        @keyframes cellPop {
+            0% { transform: scale(0.88); }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* ধাপে ধাপে সিঁড়ি-অ্যানিমেশন ও পয়সা-কাউন্টার ব্যানার */
+        .step-payout-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(255, 204, 0, 0.12));
+            border: 1px solid rgba(255, 204, 0, 0.45);
+            border-radius: 11px;
+            padding: 7px 9px;
+            margin-bottom: 8px;
+            text-align: center;
+            min-height: 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .step-main-msg {
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1.3;
+        }
+        .step-sub-ticker {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #4ade80;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* কমপ্যাক্ট স্টেক সিলেক্টর (৳10 - ৳1000 + কাস্টম + বারবার স্টেক লক) */
+        .stake-panel {
+            background: rgba(3, 7, 18, 0.78);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 12px;
+            padding: 7px 8px;
+            margin-bottom: 8px;
+        }
+        .stake-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .stake-adj-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-step {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: none;
+            background: #1e293b;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .btn-step:active { background: #334155; transform: scale(0.92); }
+        .stake-readout {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: var(--gold);
+            min-width: 92px;
+            text-align: center;
+        }
+        .repeat-stake-btn {
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 7px;
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--cyan);
+            cursor: pointer;
+        }
+        .repeat-stake-btn.pinned {
+            background: var(--cyan);
+            color: #040811;
+        }
+        .preset-chips-scroll {
+            display: flex;
+            gap: 4px;
             overflow-x: auto;
             padding-bottom: 3px;
             scrollbar-width: none;
         }
-        .bet-chips-scroller::-webkit-scrollbar { display: none; }
-        .bet-chip-btn {
+        .preset-chips-scroll::-webkit-scrollbar { display: none; }
+        .stake-chip {
             flex: 0 0 auto;
-            min-width: 44px;
-            padding: 5px 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(148, 163, 184, 0.3);
-            background: rgba(30, 41, 59, 0.85);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.25);
             color: #e2e8f0;
-            font-size: 11px;
+            border-radius: 7px;
+            padding: 4px 7px;
+            font-size: 9.5px;
             font-weight: 800;
             cursor: pointer;
-            transition: 0.2s;
         }
-        .bet-chip-btn.selected {
-            background: var(--gold-grad);
-            color: #040812;
-            border-color: #ffffff;
-            box-shadow: 0 0 12px rgba(255, 204, 0, 0.55);
-            transform: translateY(-1px);
+        .stake-chip.active {
+            background: rgba(255, 204, 0, 0.2);
+            border-color: var(--gold);
+            color: var(--gold);
         }
-
-        .custom-bet-drawer {
-            display: none;
-            margin-top: 6px;
-            padding-top: 6px;
-            border-top: 1px dashed rgba(255, 255, 255, 0.12);
-            gap: 6px;
-            align-items: center;
-        }
-        .custom-bet-drawer.open {
+        .custom-stake-row {
             display: flex;
+            gap: 5px;
+            margin-top: 6px;
         }
-        .custom-bet-input {
+        .custom-stake-input {
             flex: 1;
-            background: #020617;
-            border: 1px solid var(--neon-cyan);
+            background: #060b16;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            border-radius: 7px;
+            padding: 5px 8px;
             color: #ffffff;
-            border-radius: 8px;
-            padding: 6px 9px;
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 700;
             outline: none;
         }
-        .custom-bet-apply {
-            background: var(--gold-grad);
-            color: #040812;
-            border: none;
-            border-radius: 8px;
-            padding: 6px 12px;
-            font-size: 11px;
-            font-weight: 900;
+        .custom-stake-btn {
+            background: rgba(0, 229, 255, 0.18);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 10.5px;
+            font-weight: 800;
             cursor: pointer;
         }
 
-        /* অ্যাকশন বাটন রো */
-        .action-controls {
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 7px;
-            margin-bottom: 7px;
+        /* স্পিন, অটো ও বিক্রয় বাজার বাটন */
+        .main-play-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
         }
-        .btn-auto {
+        .btn-spin-main {
+            flex: 2.2;
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 11px;
+            font-size: 14.5px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #065f46;
+            transition: transform 0.15s ease;
+        }
+        .btn-spin-main:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #065f46;
+        }
+        .btn-spin-main:disabled {
+            background: #334155;
+            box-shadow: 0 3px 0 #1e293b;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        .btn-auto-main {
+            flex: 1;
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: #ffffff;
             border: none;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 900;
+            border-radius: 11px;
+            padding: 11px 6px;
+            font-size: 11.5px;
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 4px 0 #1e3a8a;
-            transition: 0.2s;
+            box-shadow: 0 4px 0 #1e40af;
         }
-        .btn-auto.active {
+        .btn-auto-main.running {
             background: linear-gradient(135deg, #ef4444, #b91c1c);
-            box-shadow: 0 0 16px rgba(239, 68, 68, 0.75);
-            animation: livePulse 1s infinite;
-        }
-        .btn-spin {
-            background: linear-gradient(135deg, #22c55e, #15803d);
-            color: #ffffff;
-            border: none;
-            padding: 12px 10px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 950;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #14532d, 0 0 18px rgba(34, 197, 94, 0.35);
-            transition: 0.15s;
-        }
-        .btn-spin:active:not(:disabled) {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #14532d;
-        }
-        .btn-spin:disabled {
-            background: #334155;
-            color: #94a3b8;
-            box-shadow: none;
-            cursor: not-allowed;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
         }
 
-        /* অত্যাধুনিক উইথড্র বাটন */
-        .btn-withdraw-modern {
+        .btn-coin-market {
             width: 100%;
-            background: linear-gradient(135deg, rgba(0, 242, 255, 0.14), rgba(168, 85, 247, 0.14));
-            border: 1px solid rgba(0, 242, 255, 0.45);
-            color: #f8fafc;
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.18), rgba(245, 158, 11, 0.1));
+            border: 1.5px solid var(--gold);
+            color: var(--gold);
             border-radius: 11px;
             padding: 9px 10px;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 900;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -608,282 +564,265 @@
             gap: 6px;
             transition: 0.2s;
         }
-        .btn-withdraw-modern:hover:not(:disabled) {
-            border-color: var(--neon-gold);
-            color: var(--neon-gold);
+        .btn-coin-market:hover:not(:disabled) {
+            background: var(--gold-grad);
+            color: #050a14;
         }
-        .btn-withdraw-modern:disabled {
+        .btn-coin-market:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
 
-        /* অত্যাধুনিক উইথড্র ও হিস্ট্রি মোডাল */
-        .modal-backdrop {
+        /* বিক্রয় বাজার মডাল */
+        .market-modal {
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.88);
-            backdrop-filter: blur(8px);
+            background: rgba(2, 6, 15, 0.88);
+            backdrop-filter: blur(7px);
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 999;
-            padding: 12px;
+            padding: 14px;
+            z-index: 5000;
         }
-        .modal-card {
+        .market-modal.open { display: flex; }
+        .market-card {
             width: 100%;
             max-width: 400px;
-            background: linear-gradient(155deg, #0f172a, #090e1c);
-            border: 1.5px solid rgba(0, 242, 255, 0.45);
+            background: linear-gradient(160deg, #0f1c36, #070d1b);
+            border: 1.5px solid var(--gold);
             border-radius: 20px;
             padding: 18px 15px;
             text-align: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-            max-height: 88vh;
-            overflow-y: auto;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
         }
-        .w-step-dots {
-            display: flex;
-            justify-content: center;
-            gap: 6px;
-            margin: 10px 0;
+        .market-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
         }
-        .w-step-dot {
-            width: 26px;
-            height: 5px;
-            border-radius: 999px;
-            background: #1e293b;
+        .market-stat-box {
+            background: rgba(2, 6, 15, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 9px;
         }
-        .w-step-dot.done {
-            background: #22c55e;
-        }
-        .w-input {
+        .market-input {
             width: 100%;
             background: #040812;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: #ffffff;
+            border: 1px solid rgba(0, 229, 255, 0.4);
             border-radius: 10px;
             padding: 10px;
+            color: #ffffff;
             font-size: 13px;
             font-weight: 800;
-            margin: 8px 0;
+            margin-bottom: 10px;
             outline: none;
-            text-align: center;
         }
-        .w-quick-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
-            margin-bottom: 8px;
-        }
-        .w-q-btn {
-            background: rgba(34, 197, 94, 0.14);
-            border: 1px solid rgba(34, 197, 94, 0.4);
-            color: #4ade80;
-            border-radius: 8px;
-            padding: 6px 2px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-        .modal-primary-btn {
+        .market-confirm-btn {
             width: 100%;
             background: var(--gold-grad);
-            color: #040812;
+            color: #050a14;
             border: none;
             border-radius: 11px;
             padding: 11px;
             font-size: 13px;
             font-weight: 900;
             cursor: pointer;
-            margin-top: 6px;
         }
-        .hist-row {
-            background: rgba(255, 255, 255, 0.04);
-            border-left: 3px solid var(--neon-cyan);
-            border-radius: 8px;
-            padding: 7px 9px;
-            margin-bottom: 6px;
-            text-align: left;
-            font-size: 11px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .market-close-btn {
+            margin-top: 10px;
+            background: none;
+            border: none;
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
         }
 
-        .auth-alert {
-            display: none;
-            background: rgba(239, 68, 68, 0.16);
-            border: 1px solid #ef4444;
-            color: #fecaca;
-            padding: 10px;
-            border-radius: 12px;
+        .footer-note {
+            font-size: 9.5px;
+            color: #64748b;
             text-align: center;
-            font-size: 11.5px;
-            margin-bottom: 8px;
+            margin-top: 8px;
         }
     </style>
 </head>
 <body>
 
 <div class="arena-shell">
-    <div class="auth-alert" id="authErrorBox">
-        <i class="fas fa-exclamation-triangle" style="color:#f87171;"></i>
-        <b>ইউজার সেশন সংযুক্ত হয়নি!</b> অনুগ্রহ করে মূল অ্যাপের গেম বাজার থেকে ওপেন করুন।
+    <div class="auth-alert" id="authAlertBox">
+        <i class="fas fa-exclamation-triangle" style="color:#f87171; font-size:18px;"></i><br>
+        <b>ইউজার আইডি সংযুক্ত হয়নি!</b><br>
+        অনুগ্রহ করে মূল অ্যাপের <b>গেম বাজার</b> থেকে এই গেমটি ওপেন করুন।
     </div>
 
-    <!-- গ্লোবাল লাইভ ফিড -->
-    <div class="live-ticker-bar">
-        <span class="live-dot-tag"><i class="fas fa-circle"></i> LIVE</span>
-        <div class="ticker-msg" id="liveFeedText">গ্লোবাল লাইভ সার্ভার সংযুক্ত হচ্ছে...</div>
-        <span class="online-badge" id="syncStatusPill"><i class="fas fa-globe"></i> অনলাইন</span>
+    <div class="top-ticker">
+        <div class="ticker-left">
+            <span class="live-dot">LIVE</span>
+            <span class="ticker-msg" id="liveTickerText">লাইভ কয়েন এরেনা প্রস্তুত হচ্ছে...</span>
+        </div>
+        <span class="sync-tag" id="syncBadge"><i class="fas fa-sync fa-spin"></i> সিঙ্ক</span>
     </div>
 
-    <!-- হেডার -->
     <div class="arena-header">
-        <h1 class="arena-title"><i class="fas fa-dice"></i> ১২-ডাইস মেগা এরিনা</h1>
-        <div class="header-pills">
-            <div class="main-wallet-pill">মেইন: ৳<span id="uiMainBalance">0.00</span></div>
-            <button type="button" class="icon-mini-btn" onclick="openHistoryModal()" title="খেলার ও লেনদেনের হিস্ট্রি">
-                <i class="fas fa-history"></i>
-            </button>
+        <h1 class="arena-title"><i class="fas fa-coins"></i> গেম ঘর</h1>
+        <div class="bal-pills">
+            <span class="bal-pill pill-main">মেইন: ৳<span id="uiMainBal">0.00</span></span>
+            <span class="bal-pill pill-coin"><i class="fas fa-circle-dot"></i> <span id="uiCoinPill">0</span> কয়েন</span>
         </div>
     </div>
 
-    <!-- ব্যালেন্স বোর্ড -->
     <div class="wallet-strip">
-        <div class="wallet-box" id="slotWalletCard">
-            <div class="w-lbl">গেম ব্যালেন্স</div>
-            <div class="w-val" id="uiSlotBalance">৳ 0.00</div>
+        <div>
+            <div class="w-box-label">কয়েন ব্যালেন্স</div>
+            <div class="w-box-val" style="color:var(--gold);" id="uiCoinBalance">0</div>
         </div>
-        <div class="wallet-box">
-            <div class="w-lbl">টার্নওভার প্রোগ্রেস</div>
-            <div class="w-val" id="uiTurnover" style="color:var(--neon-cyan);">0 / 0</div>
+        <div>
+            <div class="w-box-label">বিক্রয় মূল্য (৳)</div>
+            <div class="w-box-val" style="color:#4ade80;" id="uiCoinBdtValue">৳ 0.00</div>
+        </div>
+        <div>
+            <div class="w-box-label">টার্নওভার</div>
+            <div class="w-box-val" style="color:var(--cyan);" id="uiTurnoverRatio">0/0</div>
         </div>
     </div>
 
-    <!-- কুইক ডিপোজিট -->
-    <div class="quick-dep-row">
-        <button type="button" class="dep-chip" onclick="makeSlotDeposit(100)">+৳100</button>
-        <button type="button" class="dep-chip" onclick="makeSlotDeposit(200)">+৳200</button>
-        <button type="button" class="dep-chip" onclick="makeSlotDeposit(500)">+৳500</button>
-        <button type="button" class="dep-chip" onclick="makeSlotDeposit(1000)">+৳1000</button>
+    <!-- মেইন ব্যালেন্স থেকে কয়েন কেনার বাটন (যেমন ৳500 কাটলে 500 কয়েন) -->
+    <div class="buy-coin-row">
+        <button type="button" class="btn-buy-coin" onclick="buyGameCoins(100)">+100 কয়েন<br><span style="color:#fbbf24;">(৳100)</span></button>
+        <button type="button" class="btn-buy-coin" onclick="buyGameCoins(200)">+200 কয়েন<br><span style="color:#fbbf24;">(৳200)</span></button>
+        <button type="button" class="btn-buy-coin" onclick="buyGameCoins(500)">+500 কয়েন<br><span style="color:#fbbf24;">(৳500)</span></button>
+        <button type="button" class="btn-buy-coin" onclick="buyGameCoins(1000)">+1000 কয়েন<br><span style="color:#fbbf24;">(৳1000)</span></button>
     </div>
 
-    <!-- টার্নওভার বার -->
     <div class="turnover-strip">
-        <div class="t-head">
-            <span><i class="fas fa-lock-open" style="color:var(--neon-gold);"></i> উইথড্র আনলক টার্গেট</span>
-            <span id="uiTurnoverText">0%</span>
+        <div class="turnover-head">
+            <span><i class="fas fa-lock-open"></i> কয়েন বিক্রয় আনলক প্রোগ্রেস</span>
+            <span id="uiTurnoverPct">0%</span>
         </div>
-        <div class="t-track"><div class="t-fill" id="uiTurnoverBar"></div></div>
-    </div>
-
-    <!-- ১২টি ডাইস মেগা বোর্ড (4x3 গ্রিড) -->
-    <div class="board-wrapper" id="boardWrapper">
-        <div class="paytable-mini">
-            <span>🍒 <b>1.5x</b></span>
-            <span>🍋 <b>2x</b></span>
-            <span>🔔 <b>3x</b></span>
-            <span>⭐ <b>5x</b></span>
-            <span>💎 <b>10x</b></span>
-            <span>👑 <b>20x</b></span>
-        </div>
-
-        <div class="dice-grid-12" id="diceGrid12"></div>
-
-        <!-- অ্যানিমেটেড গুণন (Multiplier) ও সিঁড়ি বাই সিঁড়ি টাকা যোগ ওভারলে -->
-        <div class="multiplier-stage" id="multiplierStage">
-            <div class="mult-orb" id="multOrb">2X</div>
-            <div class="cascade-counter-banner" id="cascadeBanner">
-                <div class="cascade-tier-label" id="cascadeTierLabel">STEP REWARD</div>
-                <div class="cascade-amt-val" id="cascadeAmtVal">+৳0</div>
-            </div>
+        <div class="prog-track">
+            <div class="prog-fill" id="uiTurnoverProgress"></div>
         </div>
     </div>
 
-    <!-- লাইভ মেসেজ -->
-    <div class="status-strip" id="uiMessage">বাজি সিলেক্ট করে ১২-ডাইস রোল শুরু করুন!</div>
+    <!-- গুণন ও গুণন লক সিস্টেম -->
+    <div class="mult-lock-bar">
+        <div class="mult-top-row">
+            <span class="mult-badge"><i class="fas fa-bolt"></i> গুণন: <span id="uiActiveMult">1x</span></span>
+            <button type="button" class="lock-toggle-btn" id="btnMultLock" onclick="toggleMultiplierLock()">
+                <i class="fas fa-lock-open" id="multLockIcon"></i>
+                <span id="multLockLabel">গুণন লক: অফ</span>
+            </button>
+        </div>
+        <div class="mult-chips-row" id="multChipsRow">
+            <button type="button" class="mult-chip active" data-mult="1" onclick="selectMultiplier(1)">1x</button>
+            <button type="button" class="mult-chip" data-mult="2" onclick="selectMultiplier(2)">2x</button>
+            <button type="button" class="mult-chip" data-mult="3" onclick="selectMultiplier(3)">3x</button>
+            <button type="button" class="mult-chip" data-mult="5" onclick="selectMultiplier(5)">5x</button>
+            <button type="button" class="mult-chip" data-mult="10" onclick="selectMultiplier(10)">10x</button>
+        </div>
+    </div>
 
-    <!-- ধাপে ধাপে বাজি নির্বাচন (৳১০ - ৳২৫০০+ ও কাস্টম) -->
-    <div class="bet-selector-card">
-        <div class="bet-top-bar">
-            <div class="active-bet-pill" id="activeBetPill">
-                <i class="fas fa-coins"></i> নির্বাচিত বাজি: ৳<span id="uiBet">10</span>
+    <!-- ১৬-ঘর (4x4) ডাইস/সিম্বল গ্রিড -->
+    <div class="grid-arena-box">
+        <div class="cells-grid-16" id="grid16Board"></div>
+    </div>
+
+    <!-- সিঁড়ি-ধাপে কয়েন ও পয়সা কাউন্টার ব্যানার -->
+    <div class="step-payout-banner">
+        <div class="step-main-msg" id="uiStepHeadline">কয়েন কিনে বা ধরে রাউন্ড শুরু করুন!</div>
+        <div class="step-sub-ticker" id="uiStepSubTicker">ধাপে ধাপে কয়েন ও পয়সা যুক্ত হবে</div>
+    </div>
+
+    <!-- স্টেক সিলেক্টর (৳10 - ৳1000, কুইক ধাপ, কাস্টম ও বারবার স্টেক লক) -->
+    <div class="stake-panel">
+        <div class="stake-top-bar">
+            <div class="stake-adj-group">
+                <button type="button" class="btn-step" onclick="stepStake(-10)">-</button>
+                <div class="stake-readout">ধরা: ৳<span id="uiCurrentStake">10</span></div>
+                <button type="button" class="btn-step" onclick="stepStake(10)">+</button>
             </div>
-            <button type="button" class="bet-custom-trigger" onclick="toggleCustomBetDrawer()">
-                <i class="fas fa-sliders-h"></i> কাস্টম বাজি
+            <button type="button" class="repeat-stake-btn" id="btnRepeatStake" onclick="toggleRepeatStake()">
+                <i class="fas fa-thumbtack"></i> বারবার ধরুন: অফ
             </button>
         </div>
 
-        <div class="bet-chips-scroller" id="betChipsScroller"></div>
+        <div class="preset-chips-scroll" id="presetChipsRow">
+            <button type="button" class="stake-chip active" onclick="setStakeAmount(10)">৳10</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(20)">৳20</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(30)">৳30</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(40)">৳40</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(50)">৳50</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(60)">৳60</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(70)">৳70</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(80)">৳80</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(90)">৳90</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(100)">৳100</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(200)">৳200</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(300)">৳300</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(500)">৳500</button>
+            <button type="button" class="stake-chip" onclick="setStakeAmount(1000)">৳1000</button>
+        </div>
 
-        <div class="custom-bet-drawer" id="customBetDrawer">
-            <input type="number" id="customBetInput" class="custom-bet-input" placeholder="৳১০ থেকে ৳৫০০০ লিখুন">
-            <button type="button" class="custom-bet-apply" onclick="applyCustomBet()">সেট করুন</button>
+        <div class="custom-stake-row">
+            <input type="number" id="customStakeInput" class="custom-stake-input" min="10" max="2500" placeholder="কাস্টম অ্যামাউন্ট (৳10 - ৳2500)">
+            <button type="button" class="custom-stake-btn" onclick="applyCustomStake()">সেট</button>
         </div>
     </div>
 
-    <!-- অটো ও স্পিন বাটন -->
-    <div class="action-controls">
-        <button type="button" class="btn-auto" id="btnAutoSpin" onclick="toggleAutoSpin()">
-            <i class="fas fa-sync-alt"></i> অটো
+    <div class="main-play-row">
+        <button type="button" class="btn-auto-main" id="btnAutoPlay" onclick="toggleAutoPlay()">
+            <i class="fas fa-rotate"></i> অটো
         </button>
-        <button type="button" class="btn-spin" id="btnSpin" onclick="startDiceRound()">
-            <i class="fas fa-dice"></i> রোল করুন (৳<span id="btnSpinBetLbl">10</span>)
+        <button type="button" class="btn-spin-main" id="btnSpinPlay" onclick="startGridRound()">
+            <i class="fas fa-play"></i> স্পিন ও গুণন
         </button>
     </div>
 
-    <!-- অত্যাধুনিক উইথড্র বাটন -->
-    <button type="button" class="btn-withdraw-modern" id="btnSlotWithdraw" onclick="openModernWithdrawModal()">
-        <i class="fas fa-wallet" style="color:var(--neon-cyan);"></i> মেইন একাউন্টে ইনস্ট্যান্ট উইথড্র করুন
+    <button type="button" class="btn-coin-market" id="btnOpenCoinMarket" onclick="openCoinMarketModal()">
+        <i class="fas fa-store"></i> কয়েন বিক্রয় বাজার (কয়েন বিক্রি করে মেইন ব্যালেন্সে নিন)
     </button>
+
+    <div class="footer-note">My Profit Live Coin Arena • সুরক্ষিত সার্ভার সিঙ্ক</div>
 </div>
 
-<!-- অত্যাধুনিক উইথড্র পপআপ -->
-<div class="modal-backdrop" id="withdrawModal">
-    <div class="modal-card">
-        <h3 style="color:var(--neon-cyan); margin:0 0 4px 0;"><i class="fas fa-bolt"></i> ইনস্ট্যান্ট ওয়ালেট ট্রান্সফার</h3>
-        <p style="font-size:11px; color:#94a3b8; margin:0;">গেম ব্যালেন্স থেকে সরাসরি মেইন একাউন্টে টাকা নিন</p>
+<!-- কয়েন বিক্রয় বাজার পপআপ -->
+<div class="market-modal" id="coinMarketModal">
+    <div class="market-card">
+        <h3 style="margin:0 0 4px 0; color:var(--gold); font-size:17px;">
+            <i class="fas fa-store"></i> কয়েন বিক্রয় বাজার
+        </h3>
+        <p style="margin:0; font-size:11px; color:#cbd5e1;">
+            আপনার অর্জিত কয়েন বিক্রি করে সরাসরি মেইন ব্যালেন্সে টাকা (৳) যুক্ত করুন।
+        </p>
 
-        <div class="w-step-dots">
-            <span class="w-step-dot done" id="wStep1"></span>
-            <span class="w-step-dot" id="wStep2"></span>
-            <span class="w-step-dot" id="wStep3"></span>
+        <div class="market-stat-grid">
+            <div class="market-stat-box">
+                <div style="font-size:9.5px; color:#94a3b8;">বর্তমান কয়েন</div>
+                <div style="font-size:15px; font-weight:900; color:var(--gold); margin-top:2px;" id="modalCurrentCoins">0</div>
+            </div>
+            <div class="market-stat-box">
+                <div style="font-size:9.5px; color:#94a3b8;">রেট ও আনুমানিক ৳</div>
+                <div style="font-size:14px; font-weight:900; color:#4ade80; margin-top:2px;" id="modalCoinEstBdt">৳ 0.00</div>
+            </div>
         </div>
 
-        <div style="background:rgba(0,242,255,0.08); border:1px solid rgba(0,242,255,0.28); border-radius:12px; padding:10px; margin:8px 0;">
-            <div style="font-size:10.5px; color:#cbd5e1;">উত্তোলনযোগ্য গেম ব্যালেন্স</div>
-            <div style="font-size:20px; font-weight:900; color:#4ade80;" id="modalAvailBal">৳ 0.00</div>
-            <div style="font-size:10px; color:#fbbf24; margin-top:3px;" id="modalTurnoverStatus">টার্নওভার যাচাই হচ্ছে...</div>
+        <input type="number" id="sellCoinAmountInput" class="market-input" placeholder="কত কয়েন বিক্রি করতে চান?" oninput="updateSellCoinPreview()">
+        <div id="sellCoinPreviewLine" style="font-size:11px; color:var(--cyan); font-weight:800; margin-bottom:10px;">
+            পাবেন: ৳ 0.00
         </div>
 
-        <input type="number" id="withdrawAmountInput" class="w-input" placeholder="কত টাকা মেইন একাউন্টে নেবেন?">
-
-        <div class="w-quick-row">
-            <button type="button" class="w-q-btn" onclick="setWithdrawFraction(0.25)">২৫%</button>
-            <button type="button" class="w-q-btn" onclick="setWithdrawFraction(0.5)">৫০%</button>
-            <button type="button" class="w-q-btn" onclick="setWithdrawFraction(0.75)">৭৫%</button>
-            <button type="button" class="w-q-btn" onclick="setWithdrawFraction(1)">১০০% সব</button>
-        </div>
-
-        <button type="button" class="modal-primary-btn" id="btnConfirmModernWithdraw" onclick="executeModernWithdraw()">
-            <i class="fas fa-check-circle"></i> কনফার্ম ট্রান্সফার করুন
+        <button type="button" class="market-confirm-btn" id="btnConfirmSellCoins" onclick="confirmSellCoins()">
+            <i class="fas fa-check-circle"></i> কয়েন বিক্রি করে টাকা নিন
         </button>
-        <p onclick="closeModalById('withdrawModal')" style="color:#f87171; font-size:12px; font-weight:800; cursor:pointer; margin:12px 0 0 0;">বন্ধ করুন</p>
-    </div>
-</div>
-
-<!-- গেম ও ট্রান্সফার হিস্ট্রি মোডাল -->
-<div class="modal-backdrop" id="historyModal">
-    <div class="modal-card">
-        <h3 style="color:var(--neon-gold); margin:0 0 8px 0;"><i class="fas fa-history"></i> লাইভ গেম ও ট্রান্সফার লগ</h3>
-        <div id="historyListBox" style="max-height:280px; overflow-y:auto;">লোড হচ্ছে...</div>
-        <p onclick="closeModalById('historyModal')" style="color:#f87171; font-size:12px; font-weight:800; cursor:pointer; margin:12px 0 0 0;">বন্ধ করুন</p>
+        <button type="button" class="market-close-btn" onclick="closeCoinMarketModal()">বন্ধ করুন</button>
     </div>
 </div>
 
 <script>
-    /* নিরাপত্তা ও ইন্সপেক্ট সুরক্ষা */
+    // ইন্সপেক্ট ও কনটেক্সট মেনু গার্ড
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.onkeydown = function(e) {
         if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 67 || e.keyCode == 74)) || (e.ctrlKey && e.keyCode == 85)) {
@@ -905,298 +844,167 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    /* ১২-ডাইস সিম্বল ও বেস মাল্টিপ্লায়ার */
-    const DICE_ITEMS = [
-        { sym: '🍒', baseMult: 1.5, weight: 34 },
-        { sym: '🍋', baseMult: 2.0, weight: 26 },
-        { sym: '🔔', baseMult: 3.0, weight: 18 },
-        { sym: '⭐', baseMult: 5.0, weight: 12 },
-        { sym: '💎', baseMult: 10.0, weight: 7 },
-        { sym: '👑', baseMult: 20.0, weight: 3 }
-    ];
+    const GRID_CELL_COUNT = 16; // 4x4 = ১৬টি ঘর (সব মোবাইলে ফিট)
+    const MIN_STAKE = 10;
+    const MAX_STAKE = 2500;
+    const COIN_TO_BDT_RATE = 1; // 1 কয়েন = ৳1 (অ্যাডমিন সেটিং থেকে ওভাররাইড করা যাবে)
 
-    /* ধাপে ধাপে বাজির তালিকা (৳১০ থেকে ৳২৫০০ পর্যন্ত) */
-    const BET_PRESETS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 500, 1000, 2500];
-    const MIN_ALLOWED_BET = 10;
-    const MAX_ALLOWED_BET = 5000;
+    const GRID_ICONS = [
+        { sym: '🎲', mult: 1.5, weight: 32 },
+        { sym: '🍒', mult: 2.0, weight: 28 },
+        { sym: '🔔', mult: 3.0, weight: 18 },
+        { sym: '⭐', mult: 5.0, weight: 11 },
+        { sym: '💎', mult: 8.0, weight: 7 },
+        { sym: '👑', mult: 15.0, weight: 4 }
+    ];
 
     let currentUID = null;
     let currentUserData = null;
     let isActiveAccount = false;
+    let listenersBound = false;
 
-    let slotState = { balance: 0, currentTurnover: 0, targetTurnover: 0, currentBet: 10 };
-    /* অ্যাডমিন প্যানেল থেকে নিয়ন্ত্রিত প্যারামিটার */
-    let adminSlotSet = {
-        bank: 5000,
-        rtp: 22,
-        maxWin: 500,
-        houseEdgeMinPct: 20
+    let gameState = {
+        coins: 0,
+        currentTurnover: 0,
+        targetTurnover: 0,
+        stake: 10,
+        multiplier: 1,
+        multiplierLocked: false,
+        repeatStakePinned: false
     };
-    let globalTieredBonus = null;
 
-    let isSpinning = false;
-    let isAutoSpinning = false;
-    let isDepositBusy = false;
-    let isWithdrawBusy = false;
-    let isRewardAnimating = false;
-    let listenersAttached = false;
+    // মালিকের লাভ ও গেম ব্যাংকের সেটিংস (অভ্যন্তরীণভাবে সার্ভার সিঙ্ক হবে, UI-তে মালিকের লাভের হার দেখানো হবে না)
+    let adminConfig = {
+        bank: 5000,
+        rtp: 72,
+        houseEdgeMin: 15, // মালিকের লাভ সবসময় বজায় রাখার সুরক্ষা সীমা
+        maxWinCoins: 600,
+        coinRate: COIN_TO_BDT_RATE,
+        minBankForPayout: 3000 // গেম ব্যাংক 3000 এর নিচে থাকলে বড় পেআউট লক/সীমিত থাকবে
+    };
 
-    /* অটো-স্টার্ট উচ্চ মানের ব্যাকগ্রাউন্ড মিউজিক ও সাউন্ড ইঞ্জিন */
-    let audioCtx = null;
-    let bgMusicStarted = false;
-    let bgMusicTimer = null;
-    let bgStepIdx = 0;
+    let isRoundRunning = false;
+    let isAutoRunning = false;
+    let isBuyingCoins = false;
+    let isSellingCoins = false;
+    let stepTickerTimer = null;
 
-    function ensureAudioEngine() {
-        if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-        }
-        if (audioCtx && !bgMusicStarted) {
-            startAutoBackgroundMusic();
-        }
-    }
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    function startAutoBackgroundMusic() {
-        if (bgMusicStarted) return;
-        bgMusicStarted = true;
-        const melodyNotes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00, 493.88, 587.33, 493.88, 392.00];
-        const bassNotes = [130.81, 130.81, 164.81, 164.81, 146.83, 146.83, 196.00, 196.00];
-
-        bgMusicTimer = setInterval(() => {
-            if (!audioCtx || audioCtx.state !== 'running') return;
-            try {
-                const now = audioCtx.currentTime;
-                const leadOsc = audioCtx.createOscillator();
-                const leadGain = audioCtx.createGain();
-                leadOsc.type = 'triangle';
-                leadOsc.frequency.setValueAtTime(melodyNotes[bgStepIdx % melodyNotes.length], now);
-                leadGain.gain.setValueAtTime(0.032, now);
-                leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-                leadOsc.connect(leadGain);
-                leadGain.connect(audioCtx.destination);
-                leadOsc.start(now);
-                leadOsc.stop(now + 0.25);
-
-                if (bgStepIdx % 2 === 0) {
-                    const bassOsc = audioCtx.createOscillator();
-                    const bassGain = audioCtx.createGain();
-                    bassOsc.type = 'sine';
-                    bassOsc.frequency.setValueAtTime(bassNotes[(bgStepIdx / 2) % bassNotes.length], now);
-                    bassGain.gain.setValueAtTime(0.045, now);
-                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-                    bassOsc.connect(bassGain);
-                    bassGain.connect(audioCtx.destination);
-                    bassOsc.start(now);
-                    bassOsc.stop(now + 0.4);
-                }
-                bgStepIdx++;
-            } catch (e) {}
-        }, 280);
-    }
-
-    /* প্রথম স্পর্শ বা ক্লিকেই অটো মিউজিক চালু */
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
-        window.addEventListener(evt, () => ensureAudioEngine(), { passive: true });
-    });
-
-    function playFxTone(type, stepPitchBoost = 0) {
-        ensureAudioEngine();
-        if (!audioCtx) return;
+    // হাই-ভলিউম গেম মিউজিক ও সাউন্ড ইঞ্জিন (চালু/বন্ধ অপশন ছাড়া, শুরু হলেই চলবে)
+    function playGameAudio(mode, stepIndex = 0) {
         try {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.connect(gain);
             gain.connect(audioCtx.destination);
 
-            if (type === 'betSelect') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.09);
+            if (mode === 'spin') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220 + (stepIndex % 6) * 45, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
                 osc.start(now);
                 osc.stop(now + 0.09);
-            } else if (type === 'rollTick') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(280 + Math.random() * 180, now);
-                gain.gain.setValueAtTime(0.09, now);
-                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.06);
-                osc.start(now);
-                osc.stop(now + 0.06);
-            } else if (type === 'multBlast') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(320, now);
-                osc.frequency.exponentialRampToValueAtTime(980, now + 0.35);
-                gain.gain.setValueAtTime(0.22, now);
-                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.38);
-                osc.start(now);
-                osc.stop(now + 0.38);
-            } else if (type === 'coinStep') {
-                const freq = Math.min(1400, 440 + (stepPitchBoost * 28));
-                osc.type = 'sine';
+            } else if (mode === 'step_low') {
+                // ১ থেকে ১০ কয়েন/ধাপের উঁচু ভলিউম সুর
+                const notes = [440, 494, 523, 587, 659, 698, 784, 880, 988, 1046];
+                const freq = notes[stepIndex % notes.length];
+                osc.type = 'square';
                 osc.frequency.setValueAtTime(freq, now);
-                osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.07);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.08);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.02, now + 0.14);
                 osc.start(now);
-                osc.stop(now + 0.08);
-            } else if (type === 'tierUp') {
-                const notes = [523.25, 659.25, 783.99, 1046.5];
-                notes.forEach((n, idx) => {
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.type = 'square';
-                    o.frequency.setValueAtTime(n, now + idx * 0.07);
-                    g.gain.setValueAtTime(0.18, now + idx * 0.07);
-                    g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.07 + 0.16);
-                    o.connect(g);
-                    g.connect(audioCtx.destination);
-                    o.start(now + idx * 0.07);
-                    o.stop(now + idx * 0.07 + 0.17);
-                });
-            } else if (type === 'nearMiss') {
+                osc.stop(now + 0.14);
+            } else if (mode === 'step_high') {
+                // ১০ এর পর বা ২০+ ধাপে নতুন উচ্চতর ও উজ্জ্বল সুর
+                const base = 660 + (stepIndex * 38);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(base, now);
+                osc.frequency.exponentialRampToValueAtTime(base * 1.25, now + 0.16);
+                gain.gain.setValueAtTime(0.26, now);
+                gain.gain.exponentialRampToValueAtTime(0.02, now + 0.16);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            } else if (mode === 'mult_lock') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            } else if (mode === 'miss') {
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(240, now);
-                osc.frequency.exponentialRampToValueAtTime(110, now + 0.35);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.36);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
                 osc.start(now);
-                osc.stop(now + 0.36);
+                osc.stop(now + 0.25);
             }
         } catch (e) {}
     }
 
-    function speakBetVoice(amount) {
-        if ('speechSynthesis' in window) {
-            try {
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(`${amount} টাকা বাজি`);
-                u.lang = 'bn-BD';
-                u.rate = 1.15;
-                u.volume = 0.85;
-                window.speechSynthesis.speak(u);
-            } catch (e) {}
-        }
-    }
-
-    /* ১২টি ডাইস বোর্ড ইনিশিয়ালাইজ */
-    function initTwelveDiceGrid() {
-        const grid = document.getElementById('diceGrid12');
-        if (!grid) return;
+    function build16GridBoard() {
+        const board = document.getElementById('grid16Board');
+        if (!board) return;
         let html = '';
-        for (let i = 0; i < 12; i++) {
-            const item = DICE_ITEMS[i % DICE_ITEMS.length];
+        for (let i = 0; i < GRID_CELL_COUNT; i++) {
+            const def = GRID_ICONS[i % GRID_ICONS.length];
             html += `
-                <div class="dice-cell" id="diceCell_${i}">
-                    <div class="dice-face" id="diceFace_${i}">${item.sym}</div>
-                    <div class="dice-mult-tag" id="diceTag_${i}">${item.baseMult}x</div>
+                <div class="grid-cell" id="gCell_${i}">
+                    <span class="cell-symbol" id="gSym_${i}">${def.sym}</span>
+                    <span class="cell-mult-tag" id="gTag_${i}">${def.mult}x</span>
                 </div>
             `;
         }
-        grid.innerHTML = html;
+        board.innerHTML = html;
     }
 
-    /* ধাপে ধাপে বাজি চিপ রেন্ডার */
-    function initBetChipsUI() {
-        const box = document.getElementById('betChipsScroller');
-        if (!box) return;
-        box.innerHTML = BET_PRESETS.map(amt => `
-            <button type="button" class="bet-chip-btn ${amt === (slotState.currentBet || 10) ? 'selected' : ''}" data-bet="${amt}" onclick="selectBetAmount(${amt}, true)">
-                ৳${amt}
-            </button>
-        `).join('');
-    }
-
-    function selectBetAmount(amount, withFeedback = true) {
-        if (isSpinning || isRewardAnimating) return;
-        const cleanAmt = Math.max(MIN_ALLOWED_BET, Math.min(MAX_ALLOWED_BET, Math.round(Number(amount) || 10)));
-        slotState.currentBet = cleanAmt;
-
-        document.getElementById('uiBet').innerText = cleanAmt;
-        document.getElementById('btnSpinBetLbl').innerText = cleanAmt;
-
-        document.querySelectorAll('.bet-chip-btn').forEach(btn => {
-            btn.classList.toggle('selected', Number(btn.dataset.bet) === cleanAmt);
-        });
-
-        const pill = document.getElementById('activeBetPill');
-        if (pill && withFeedback) {
-            pill.classList.remove('bet-pop');
-            void pill.offsetWidth;
-            pill.classList.add('bet-pop');
-        }
-
-        if (withFeedback) {
-            playFxTone('betSelect');
-            speakBetVoice(cleanAmt);
-            document.getElementById('uiMessage').innerText = `নির্বাচিত বাজি: ৳${cleanAmt} (প্রতি রোলে ৳${cleanAmt} ধরা হবে)`;
-            document.getElementById('uiMessage').style.color = '#ffcc00';
-        }
-
-        if (currentUID) {
-            db.ref(`users/${currentUID}/slotState/currentBet`).set(cleanAmt).catch(() => {});
-        }
-    }
-
-    function toggleCustomBetDrawer() {
-        document.getElementById('customBetDrawer').classList.toggle('open');
-    }
-
-    function applyCustomBet() {
-        const raw = parseFloat(document.getElementById('customBetInput').value);
-        if (isNaN(raw) || raw < MIN_ALLOWED_BET || raw > MAX_ALLOWED_BET) {
-            return alert(`দয়া করে ৳${MIN_ALLOWED_BET} থেকে ৳${MAX_ALLOWED_BET} এর মধ্যে বাজির পরিমাণ লিখুন!`);
-        }
-        selectBetAmount(raw, true);
-        document.getElementById('customBetDrawer').classList.remove('open');
-    }
-
-    /* Firebase সেশন ও লাইভ সিঙ্ক */
-    function resolveUserFromEnvironment() {
+    function initEnvironmentSession() {
         const params = new URLSearchParams(window.location.search);
-        const urlUid = params.get('uid');
-        if (urlUid && urlUid.trim()) {
-            connectUserSession(urlUid.trim());
+        const uidFromUrl = params.get('uid');
+        if (uidFromUrl && uidFromUrl.trim()) {
+            bindFirebaseSession(uidFromUrl.trim());
         } else {
             if (window.parent && window.parent !== window) {
-                window.parent.postMessage({ type: 'MY_PROFIT_REQUEST_USER' }, '*');
                 window.parent.postMessage({ type: 'REQUEST_USER_DATA' }, '*');
             }
             setTimeout(() => {
                 if (!currentUID) {
-                    document.getElementById('authErrorBox').style.display = 'block';
-                    document.getElementById('syncStatusPill').innerHTML = `<i class="fas fa-wifi"></i> অফলাইন`;
-                    document.getElementById('syncStatusPill').style.color = '#f87171';
+                    document.getElementById('authAlertBox').style.display = 'block';
+                    document.getElementById('syncBadge').innerHTML = `<i class="fas fa-times-circle"></i> অফলাইন`;
+                    document.getElementById('syncBadge').style.color = '#f87171';
                 }
             }, 2500);
         }
     }
 
-    window.addEventListener('message', (event) => {
-        const data = event.data;
-        if (!data || typeof data !== 'object') return;
-        if ((data.type === 'MY_PROFIT_USER_SYNC' || data.type === 'MY_PROFIT_USER_INIT') && data.uid) {
-            if (typeof data.isActive === 'boolean') isActiveAccount = data.isActive;
-            connectUserSession(String(data.uid).trim());
+    window.addEventListener('message', (ev) => {
+        const d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'MY_PROFIT_USER_INIT' && d.uid) {
+            if (typeof d.isActive === 'boolean') isActiveAccount = d.isActive;
+            bindFirebaseSession(String(d.uid).trim());
         }
     });
 
-    function connectUserSession(uid) {
+    function bindFirebaseSession(uid) {
         if (!uid) return;
         currentUID = uid;
-        document.getElementById('authErrorBox').style.display = 'none';
-
-        if (listenersAttached) return;
-        listenersAttached = true;
+        document.getElementById('authAlertBox').style.display = 'none';
+        if (listenersBound) return;
+        listenersBound = true;
 
         db.ref(`users/${currentUID}`).on('value', snap => {
             if (!snap.exists()) {
-                document.getElementById('authErrorBox').style.display = 'block';
+                document.getElementById('authAlertBox').style.display = 'block';
                 currentUID = null;
                 return;
             }
@@ -1204,672 +1012,529 @@
             if (currentUserData.isBanned) {
                 alert("আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে!");
                 if (window.parent && window.parent !== window) {
-                    window.parent.postMessage({ type: 'MY_PROFIT_EXIT_GAME' }, '*');
+                    window.parent.postMessage({ type: 'CLOSE_GAME_WEBVIEW' }, '*');
                 }
                 return;
             }
             isActiveAccount = currentUserData.isActive === true;
             const mainBal = parseFloat(currentUserData.balance) || 0;
-            document.getElementById('uiMainBalance').innerText = mainBal.toFixed(2);
-            document.getElementById('syncStatusPill').innerHTML = `<i class="fas fa-globe"></i> লাইভ`;
-            document.getElementById('syncStatusPill').style.color = '#4ade80';
+            document.getElementById('uiMainBal').innerText = mainBal.toFixed(2);
+            document.getElementById('syncBadge').innerHTML = `<i class="fas fa-check-circle"></i> লাইভ`;
+            document.getElementById('syncBadge').style.color = '#4ade80';
         });
 
-        db.ref(`users/${currentUID}/slotState`).on('value', s => {
-            if (s.exists()) {
-                slotState = { ...slotState, ...s.val() };
+        db.ref(`users/${currentUID}/coinArenaState`).on('value', snap => {
+            if (snap.exists()) {
+                const remote = snap.val();
+                gameState = {
+                    ...gameState,
+                    ...remote,
+                    stake: gameState.repeatStakePinned ? gameState.stake : (remote.stake || gameState.stake || 10),
+                    multiplier: gameState.multiplierLocked ? gameState.multiplier : (remote.multiplier || gameState.multiplier || 1)
+                };
             }
-            if (!isRewardAnimating) {
-                updateSlotUI();
-            }
+            refreshArenaUI();
         });
 
-        /* অ্যাডমিন প্যানেলের সম্পূর্ণ নিয়ন্ত্রণ (RTP, MaxWin, Bank, HouseEdge) */
-        db.ref('slot_settings').on('value', s => {
-            if (s.exists()) {
-                adminSlotSet = { ...adminSlotSet, ...s.val() };
+        db.ref('slot_settings').on('value', snap => {
+            if (snap.exists()) {
+                const s = snap.val();
+                adminConfig = {
+                    ...adminConfig,
+                    ...s,
+                    bank: parseFloat(s.bank) || 5000,
+                    rtp: parseFloat(s.rtp) || 72,
+                    maxWinCoins: parseFloat(s.maxWinCoins || s.maxWin) || 600,
+                    coinRate: parseFloat(s.coinRate) || COIN_TO_BDT_RATE
+                };
+                refreshArenaUI();
             }
-        });
-
-        db.ref('settings/tieredBonus').on('value', s => {
-            if (s.exists()) globalTieredBonus = s.val();
-        });
-    }
-
-    function updateSlotUI() {
-        document.getElementById('uiSlotBalance').innerText = `৳ ${(parseFloat(slotState.balance) || 0).toFixed(2)}`;
-        document.getElementById('uiTurnover').innerText = `${Math.round(slotState.currentTurnover || 0)} / ${Math.round(slotState.targetTurnover || 0)}`;
-
-        const curBet = slotState.currentBet || 10;
-        document.getElementById('uiBet').innerText = curBet;
-        document.getElementById('btnSpinBetLbl').innerText = curBet;
-        document.querySelectorAll('.bet-chip-btn').forEach(btn => {
-            btn.classList.toggle('selected', Number(btn.dataset.bet) === curBet);
-        });
-
-        const tBar = document.getElementById('uiTurnoverBar');
-        const tText = document.getElementById('uiTurnoverText');
-        if (slotState.targetTurnover > 0) {
-            const pct = Math.min((slotState.currentTurnover / slotState.targetTurnover) * 100, 100).toFixed(1);
-            tBar.style.width = pct + '%';
-            tText.innerText = pct + '%';
-            tText.style.color = (pct >= 100) ? '#22c55e' : '#cbd5e1';
-        } else {
-            tBar.style.width = '0%';
-            tText.innerText = '0%';
-            tText.style.color = '#cbd5e1';
-        }
-    }
-
-    /* লাইভ গ্লোবাল উইন ফিড */
-    const globalPlayers = ["Sabbir", "Rakib", "Arif", "Hasan", "Sakib", "Mim", "Raju", "Tarek", "Munna", "Nayan", "Imran", "Mehedi", "Fahim", "Kawsar", "Rifat", "Sumon"];
-    function updateLiveGlobalFeed() {
-        const el = document.getElementById('liveFeedText');
-        if (!el) return;
-        const p = globalPlayers[Math.floor(Math.random() * globalPlayers.length)];
-        const isWin = Math.random() > 0.42;
-        el.style.opacity = 0;
-        setTimeout(() => {
-            if (isWin) {
-                const amt = [45, 90, 150, 240, 360, 500][Math.floor(Math.random() * 6)];
-                const mult = ['2x', '3x', '5x', '10x'][Math.floor(Math.random() * 4)];
-                el.innerText = `🏆 ${p} ${mult} গুণনে জিতেছে ৳${amt}!`;
-                el.style.color = '#4ade80';
-            } else {
-                const b = [20, 50, 100, 200][Math.floor(Math.random() * 4)];
-                el.innerText = `🎲 ${p} ১২-ডাইসে বেট করলো ৳${b}`;
-                el.style.color = '#ffcc00';
-            }
-            el.style.opacity = 1;
-        }, 250);
-    }
-
-    function getTurnoverTarget(deposit) {
-        if (deposit <= 100) return 1000;
-        if (deposit <= 200) return 1200;
-        if (deposit <= 500) return 2000;
-        if (deposit <= 1000) return 3500;
-        return deposit * 3;
-    }
-
-    function setDepositButtonsLocked(locked) {
-        isDepositBusy = locked;
-        document.querySelectorAll('.dep-chip').forEach(b => b.disabled = locked);
-    }
-
-    /* মেইন ব্যালেন্স -> গেম ব্যালেন্স ডিপোজিট */
-    window.makeSlotDeposit = function(amount) {
-        ensureAudioEngine();
-        if (!currentUID || !currentUserData) return alert("ইউজার ডাটা লোড হয়নি!");
-        if (isSpinning || isDepositBusy || isWithdrawBusy || isRewardAnimating) return;
-
-        if (!isActiveAccount) {
-            return alert("আপনার অ্যাকাউন্টটি ডিঅ্যাক্টিভ! খেলতে হলে আগে মূল অ্যাপ থেকে অ্যাকাউন্ট অ্যাক্টিভ করুন।");
-        }
-
-        const amt = Number(amount);
-        if ((parseFloat(currentUserData.balance) || 0) < amt) {
-            return alert("মেইন ব্যালেন্স অপর্যাপ্ত! আগে মূল অ্যাপে ডিপোজিট করুন।");
-        }
-
-        setDepositButtonsLocked(true);
-        document.getElementById('uiMessage').innerText = "গেম ব্যালেন্সে যোগ হচ্ছে...";
-
-        db.ref(`users/${currentUID}/balance`).transaction(b => {
-            const bal = parseFloat(b) || 0;
-            if (bal >= amt) return bal - amt;
-            return undefined;
-        }).then(res => {
-            if (!res.committed) {
-                setDepositButtonsLocked(false);
-                return alert("মেইন ব্যালেন্স অপর্যাপ্ত!");
-            }
-
-            db.ref(`users/${currentUID}/firstSlotDepositDone`).once('value').then(snap => {
-                const isFirst = !snap.exists();
-                let bonusToGive = 0;
-
-                if (isFirst && globalTieredBonus) {
-                    if (amt >= 1000 && globalTieredBonus['1000'] > 0) bonusToGive = Number(globalTieredBonus['1000']);
-                    else if (amt >= 500 && globalTieredBonus['500'] > 0) bonusToGive = Number(globalTieredBonus['500']);
-                    else if (amt >= 200 && globalTieredBonus['200'] > 0) bonusToGive = Number(globalTieredBonus['200']);
-                    else if (amt >= 100 && globalTieredBonus['100'] > 0) bonusToGive = Number(globalTieredBonus['100']);
-                }
-
-                const totalAdd = amt + bonusToGive;
-                const targetAdd = getTurnoverTarget(totalAdd);
-
-                db.ref(`users/${currentUID}/slotState`).transaction(s => {
-                    const st = s || { balance: 0, currentTurnover: 0, targetTurnover: 0, currentBet: 10 };
-                    st.balance = (parseFloat(st.balance) || 0) + totalAdd;
-                    st.targetTurnover = (parseFloat(st.targetTurnover) || 0) + targetAdd;
-                    return st;
-                }).then(() => {
-                    db.ref('slot_transactions').push({
-                        uid: currentUID, type: 'Deposit', amount: totalAdd, time: Date.now()
-                    });
-                    if (isFirst && bonusToGive > 0) {
-                        db.ref(`users/${currentUID}/firstSlotDepositDone`).set(true);
-                        document.getElementById('uiMessage').innerText = `🎉 ৳${amt} + ৳${bonusToGive} বোনাস যুক্ত হয়েছে!`;
-                    } else {
-                        document.getElementById('uiMessage').innerText = `✅ ৳${amt} গেম ব্যালেন্সে যুক্ত হয়েছে!`;
-                    }
-                    document.getElementById('uiMessage').style.color = '#4ade80';
-                    setDepositButtonsLocked(false);
-                }).catch(() => {
-                    db.ref(`users/${currentUID}/balance`).transaction(b => (parseFloat(b) || 0) + amt);
-                    setDepositButtonsLocked(false);
-                    alert("সার্ভার সমস্যার কারণে ব্যালেন্স ফেরত দেওয়া হয়েছে।");
-                });
-            });
-        }).catch(() => {
-            setDepositButtonsLocked(false);
-        });
-    };
-
-    /* অত্যাধুনিক উইথড্র সিস্টেম */
-    function openModernWithdrawModal() {
-        ensureAudioEngine();
-        if (!currentUID || isSpinning || isRewardAnimating) return;
-        if (isAutoSpinning) toggleAutoSpin();
-
-        const avail = parseFloat(slotState.balance) || 0;
-        const curT = parseFloat(slotState.currentTurnover) || 0;
-        const tarT = parseFloat(slotState.targetTurnover) || 0;
-
-        document.getElementById('modalAvailBal').innerText = `৳ ${avail.toFixed(2)}`;
-        document.getElementById('withdrawAmountInput').value = avail > 0 ? Math.floor(avail) : '';
-
-        const statusEl = document.getElementById('modalTurnoverStatus');
-        const step2 = document.getElementById('wStep2');
-        const step3 = document.getElementById('wStep3');
-
-        if (tarT > 0 && curT < tarT) {
-            const rem = Math.ceil(tarT - curT);
-            statusEl.innerHTML = `<i class="fas fa-lock"></i> টার্নওভার বাকি: আরও ৳${rem} খেলতে হবে`;
-            statusEl.style.color = '#f87171';
-            step2.classList.remove('done');
-            step3.classList.remove('done');
-        } else {
-            statusEl.innerHTML = `<i class="fas fa-check-circle"></i> টার্নওভার ১০০% পূর্ণ — উইথড্র উন্মুক্ত!`;
-            statusEl.style.color = '#4ade80';
-            step2.classList.add('done');
-            step3.classList.add('done');
-        }
-
-        document.getElementById('withdrawModal').style.display = 'flex';
-    }
-
-    function setWithdrawFraction(frac) {
-        const avail = parseFloat(slotState.balance) || 0;
-        const val = frac === 1 ? avail : Math.floor(avail * frac);
-        document.getElementById('withdrawAmountInput').value = val > 0 ? val : '';
-    }
-
-    function closeModalById(id) {
-        document.getElementById(id).style.display = 'none';
-    }
-
-    function executeModernWithdraw() {
-        if (!currentUID || isWithdrawBusy || isSpinning || isRewardAnimating) return;
-
-        const curT = parseFloat(slotState.currentTurnover) || 0;
-        const tarT = parseFloat(slotState.targetTurnover) || 0;
-        if (tarT > 0 && curT < tarT) {
-            return alert(`উইথড্র লক আছে! টার্নওভার পূর্ণ করতে আরও ৳${Math.ceil(tarT - curT)} খেলুন।`);
-        }
-
-        const avail = parseFloat(slotState.balance) || 0;
-        const reqAmt = parseFloat(document.getElementById('withdrawAmountInput').value);
-
-        if (isNaN(reqAmt) || reqAmt <= 0) return alert("সঠিক টাকার পরিমাণ লিখুন!");
-        if (reqAmt > avail) return alert("গেম ব্যালেন্সের চেয়ে বেশি টাকা উইথড্র করা যাবে না!");
-
-        isWithdrawBusy = true;
-        const btn = document.getElementById('btnConfirmModernWithdraw');
-        btn.disabled = true;
-        btn.innerText = "প্রসেসিং হচ্ছে...";
-
-        let transferred = 0;
-        db.ref(`users/${currentUID}/slotState`).transaction(st => {
-            if (!st) return undefined;
-            const bal = parseFloat(st.balance) || 0;
-            if (bal < reqAmt) return undefined;
-            if ((st.targetTurnover || 0) > 0 && (st.currentTurnover || 0) < st.targetTurnover) return undefined;
-
-            transferred = reqAmt;
-            const remainBal = +(bal - reqAmt).toFixed(2);
-            return {
-                balance: remainBal,
-                currentTurnover: remainBal <= 0 ? 0 : (st.currentTurnover || 0),
-                targetTurnover: remainBal <= 0 ? 0 : (st.targetTurnover || 0),
-                currentBet: st.currentBet || 10
-            };
-        }).then(res => {
-            if (!res.committed || transferred <= 0) {
-                isWithdrawBusy = false;
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fas fa-check-circle"></i> কনফার্ম ট্রান্সফার করুন`;
-                return alert("উইথড্র ব্যর্থ হয়েছে, ব্যালেন্স ও টার্নওভার চেক করুন।");
-            }
-
-            db.ref(`users/${currentUID}/balance`).transaction(b => (parseFloat(b) || 0) + transferred).then(() => {
-                db.ref('slot_transactions').push({
-                    uid: currentUID, type: 'Withdraw', amount: transferred, time: Date.now()
-                });
-                isWithdrawBusy = false;
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fas fa-check-circle"></i> কনফার্ম ট্রান্সফার করুন`;
-                closeModalById('withdrawModal');
-                playFxTone('tierUp');
-                document.getElementById('uiMessage').innerText = `✅ ৳${transferred.toFixed(2)} মেইন একাউন্টে যোগ হয়েছে!`;
-                document.getElementById('uiMessage').style.color = '#4ade80';
-            });
-        }).catch(() => {
-            isWithdrawBusy = false;
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fas fa-check-circle"></i> কনফার্ম ট্রান্সফার করুন`;
-            alert("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।");
-        });
-    }
-
-    /* অটো স্পিন টগল */
-    window.toggleAutoSpin = function() {
-        ensureAudioEngine();
-        if (!currentUID) return alert("ইউজার আইডি সংযুক্ত নয়!");
-        if (!isActiveAccount) return alert("অ্যাকাউন্ট ডিঅ্যাক্টিভ! আগে মূল অ্যাপ থেকে অ্যাক্টিভ করুন।");
-
-        const btn = document.getElementById('btnAutoSpin');
-        if (isAutoSpinning) {
-            isAutoSpinning = false;
-            btn.classList.remove('active');
-            btn.innerHTML = `<i class="fas fa-sync-alt"></i> অটো`;
-        } else {
-            isAutoSpinning = true;
-            btn.classList.add('active');
-            btn.innerHTML = `<i class="fas fa-stop"></i> স্টপ`;
-            if (!isSpinning && !isRewardAnimating) startDiceRound();
-        }
-    };
-
-    /* মালিকের নিরাপদ প্রফিট-প্রটেক্টেড ১২-ডাইস ও গুণন ইঞ্জিন */
-    function computeProtectedDiceOutcome(bet) {
-        const bank = parseFloat(adminSlotSet.bank) || 0;
-        const maxWinCap = Math.max(10, parseFloat(adminSlotSet.maxWin) || 500);
-        const rawRtp = Math.max(1, Math.min(85, parseFloat(adminSlotSet.rtp) || 22));
-        const houseReserve = Math.max(150, bet * 4);
-
-        /* ব্যাংক রিজার্ভ সুরক্ষিত থাকলে তবেই RTP অনুযায়ী জয়ের সুযোগ */
-        let effectiveChance = rawRtp;
-        if (bank <= houseReserve) {
-            effectiveChance = 0;
-        } else if (bank < houseReserve * 2.5) {
-            effectiveChance = Math.min(rawRtp, 8);
-        }
-
-        const isWin = (Math.random() * 100) <= effectiveChance;
-
-        if (isWin) {
-            /* সর্বোচ্চ নিরাপদ পেআউট সীমা নির্ধারণ যাতে হাউস কখনো লসে না যায় */
-            const safeBankLimit = Math.max(0, (bank - houseReserve) * 0.25);
-            const hardPayoutCeiling = Math.min(maxWinCap, safeBankLimit);
-
-            if (hardPayoutCeiling >= bet * 1.5) {
-                const candidateCombos = [];
-                DICE_ITEMS.forEach(item => {
-                    [1, 2, 3, 5].forEach(extraMult => {
-                        const totalPayout = Math.round(bet * item.baseMult * extraMult);
-                        if (totalPayout >= bet * 1.5 && totalPayout <= hardPayoutCeiling) {
-                            candidateCombos.push({
-                                item,
-                                extraMult,
-                                totalPayout
-                            });
-                        }
-                    });
-                });
-
-                if (candidateCombos.length > 0) {
-                    /* ছোট ও মাঝারি উইন বেশি, বড় গুণন বিরল */
-                    candidateCombos.sort((a, b) => a.totalPayout - b.totalPayout);
-                    const pickIdx = Math.floor(Math.pow(Math.random(), 1.65) * candidateCombos.length);
-                    const chosen = candidateCombos[pickIdx];
-
-                    const grid = [];
-                    for (let i = 0; i < 12; i++) {
-                        grid.push(DICE_ITEMS[Math.floor(Math.random() * DICE_ITEMS.length)]);
-                    }
-
-                    /* বোর্ডে ৪টি ম্যাচিং উইনিং ডাইস বসানো */
-                    const winPositions = [];
-                    while (winPositions.length < 4) {
-                        const pos = Math.floor(Math.random() * 12);
-                        if (!winPositions.includes(pos)) winPositions.push(pos);
-                    }
-                    winPositions.forEach(p => { grid[p] = chosen.item; });
-
-                    return {
-                        isWin: true,
-                        grid,
-                        winPositions,
-                        winSymbol: chosen.item.sym,
-                        baseMult: chosen.item.baseMult,
-                        extraMult: chosen.extraMult,
-                        totalWin: chosen.totalPayout
-                    };
-                }
-            }
-        }
-
-        /* নন-উইনিং বা নিয়ার-মিস বোর্ড তৈরি (কোনো সিম্বল ৪ বারের বেশি থাকবে না) */
-        const grid = [];
-        const counts = {};
-        const isNearMiss = Math.random() < 0.35;
-        const nearSym = DICE_ITEMS[Math.floor(Math.random() * DICE_ITEMS.length)];
-
-        if (isNearMiss) {
-            for (let k = 0; k < 3; k++) grid.push(nearSym);
-            counts[nearSym.sym] = 3;
-        }
-
-        while (grid.length < 12) {
-            const candidate = DICE_ITEMS[Math.floor(Math.random() * DICE_ITEMS.length)];
-            const c = counts[candidate.sym] || 0;
-            if (c < 3) {
-                grid.push(candidate);
-                counts[candidate.sym] = c + 1;
-            }
-        }
-
-        /* বোর্ড শাফল */
-        for (let i = grid.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [grid[i], grid[j]] = [grid[j], grid[i]];
-        }
-
-        return {
-            isWin: false,
-            isNearMiss,
-            grid,
-            winPositions: [],
-            totalWin: 0
-        };
-    }
-
-    /* অত্যাধুনিক গুণন অ্যানিমেশন + সিঁড়ি বাই সিঁড়ি টাকা যোগ হওয়ার সিস্টেম */
-    function playStepByStepRewardSequence(outcome, startingBalance) {
-        return new Promise(resolve => {
-            const totalWin = outcome.totalWin;
-            const multOrb = document.getElementById('multOrb');
-            const cascadeBanner = document.getElementById('cascadeBanner');
-            const tierLabel = document.getElementById('cascadeTierLabel');
-            const amtValEl = document.getElementById('cascadeAmtVal');
-            const slotBalEl = document.getElementById('uiSlotBalance');
-            const walletCard = document.getElementById('slotWalletCard');
-            const boardWrap = document.getElementById('boardWrapper');
-
-            isRewardAnimating = true;
-            walletCard.classList.add('win-flash');
-            slotBalEl.classList.add('counting');
-
-            /* ধাপ ১: গুণন (Multiplier) অ্যানিমেশন প্রদর্শন */
-            const totalMultText = outcome.extraMult > 1
-                ? `${outcome.baseMult}x × ${outcome.extraMult}x`
-                : `${outcome.baseMult}X WIN`;
-
-            multOrb.innerText = totalMultText;
-            multOrb.style.display = 'block';
-            playFxTone('multBlast');
-
-            setTimeout(() => {
-                multOrb.style.display = 'none';
-                cascadeBanner.style.display = 'block';
-
-                /* সিঁড়ি বাই সিঁড়ি ইনক্রিমেন্ট ক্যালকুলেশন (১ টাকা বা ধাপে ধাপে বৃদ্ধি) */
-                const stepIncrement = totalWin <= 30 ? 1 : (totalWin <= 120 ? 2 : (totalWin <= 400 ? 5 : Math.ceil(totalWin / 45)));
-                let addedSoFar = 0;
-                let stepCount = 0;
-                let lastTier = 0;
-
-                const stepTimer = setInterval(() => {
-                    stepCount++;
-                    addedSoFar = Math.min(totalWin, addedSoFar + stepIncrement);
-                    const liveBal = startingBalance + addedSoFar;
-
-                    /* ধাপ অনুযায়ী নতুন মিউজিক ও রঙের পরিবর্তন (১০, ২০, ৫০, ১০০+ টাকায় ধাপ আপগ্রেড) */
-                    let currentTier = 1;
-                    let tierTitle = "✨ ধাপ ১ • বোনাস যোগ হচ্ছে";
-                    cascadeBanner.className = 'cascade-counter-banner';
-
-                    if (addedSoFar >= 100) {
-                        currentTier = 4;
-                        tierTitle = "👑 মেগা জ্যাকপট ধাপ • অবিশ্বাস্য!";
-                        cascadeBanner.classList.add('tier-mega');
-                    } else if (addedSoFar >= 50) {
-                        currentTier = 3;
-                        tierTitle = "🔥 গোল্ডেন ধাপ • সুপার কম্বো!";
-                        cascadeBanner.classList.add('tier-gold');
-                    } else if (addedSoFar >= 20) {
-                        currentTier = 2;
-                        tierTitle = "⚡ সিলভার ধাপ • ডাবল উচ্ছ্বাস!";
-                        cascadeBanner.classList.add('tier-silver');
-                    } else if (addedSoFar >= 10) {
-                        tierTitle = "🌟 ধাপ ২ • দারুণ এগিয়ে যাচ্ছেন!";
-                    }
-
-                    if (currentTier > lastTier) {
-                        lastTier = currentTier;
-                        if (currentTier > 1) playFxTone('tierUp');
-                    } else {
-                        playFxTone('coinStep', stepCount);
-                    }
-
-                    tierLabel.innerText = tierTitle;
-                    amtValEl.innerText = `+৳${addedSoFar}`;
-                    slotBalEl.innerText = `৳ ${liveBal.toFixed(2)}`;
-                    document.getElementById('uiMessage').innerText = `🎉 যোগ হচ্ছে: +৳${addedSoFar} / ৳${totalWin}`;
-                    document.getElementById('uiMessage').style.color = '#4ade80';
-
-                    /* বোর্ডে ফ্লোটিং +৳ কয়েন অ্যানিমেশন */
-                    if (stepCount % 2 === 1 && boardWrap) {
-                        const pip = document.createElement('div');
-                        pip.className = 'floating-coin-pip';
-                        pip.innerText = `+৳${stepIncrement}`;
-                        pip.style.left = (20 + Math.random() * 60) + '%';
-                        pip.style.top = (35 + Math.random() * 35) + '%';
-                        boardWrap.appendChild(pip);
-                        setTimeout(() => pip.remove(), 750);
-                    }
-
-                    if (addedSoFar >= totalWin) {
-                        clearInterval(stepTimer);
-                        setTimeout(() => {
-                            cascadeBanner.style.display = 'none';
-                            walletCard.classList.remove('win-flash');
-                            slotBalEl.classList.remove('counting');
-                            isRewardAnimating = false;
-                            updateSlotUI();
-                            resolve();
-                        }, 650);
-                    }
-                }, 75);
-            }, 720);
-        });
-    }
-
-    /* ১২-ডাইস রোল শুরু */
-    window.startDiceRound = function() {
-        ensureAudioEngine();
-        if (!currentUID || isSpinning || isDepositBusy || isWithdrawBusy || isRewardAnimating) return;
-
-        if (!isActiveAccount) {
-            if (isAutoSpinning) toggleAutoSpin();
-            return alert("আপনার অ্যাকাউন্টটি ডিঅ্যাক্টিভ! খেলতে হলে আগে মূল অ্যাপ থেকে অ্যাকাউন্ট অ্যাক্টিভ করুন।");
-        }
-
-        const bet = slotState.currentBet || 10;
-        const currentBal = parseFloat(slotState.balance) || 0;
-        if (currentBal < bet) {
-            if (isAutoSpinning) toggleAutoSpin();
-            return alert("গেম ব্যালেন্স অপর্যাপ্ত! উপরের বাটন থেকে ডিপোজিট করুন।");
-        }
-
-        isSpinning = true;
-        document.getElementById('btnSpin').disabled = true;
-
-        for (let i = 0; i < 12; i++) {
-            const cell = document.getElementById(`diceCell_${i}`);
-            if (cell) cell.classList.remove('win-cell');
-        }
-
-        document.getElementById('uiMessage').innerText = `🎲 ৳${bet} বাজিতে ১২টি ডাইস ঘুরছে...`;
-        document.getElementById('uiMessage').style.color = '#00f2ff';
-
-        /* ব্যালেন্স কর্তন ও হাউস ব্যাংক আপডেট */
-        db.ref(`users/${currentUID}/slotState/balance`).transaction(b => {
-            const cur = parseFloat(b) || 0;
-            if (cur >= bet) return +(cur - bet).toFixed(2);
-            return undefined;
-        }).then(txRes => {
-            if (!txRes.committed) {
-                isSpinning = false;
-                document.getElementById('btnSpin').disabled = false;
-                if (isAutoSpinning) toggleAutoSpin();
-                return alert("ব্যালেন্স পর্যাপ্ত নয়!");
-            }
-
-            const balanceAfterBet = parseFloat(txRes.snapshot.val()) || 0;
-            db.ref('slot_settings/bank').transaction(bank => (parseFloat(bank) || 0) + bet);
-
-            if ((parseFloat(slotState.targetTurnover) || 0) > 0) {
-                db.ref(`users/${currentUID}/slotState/currentTurnover`).transaction(t => (parseFloat(t) || 0) + bet);
-            }
-
-            const outcome = computeProtectedDiceOutcome(bet);
-
-            /* ১২টি ডাইসে রোলিং অ্যানিমেশন ও সাউন্ড */
-            for (let i = 0; i < 12; i++) {
-                const cell = document.getElementById(`diceCell_${i}`);
-                if (cell) cell.classList.add('rolling');
-            }
-
-            const rollSoundLoop = setInterval(() => playFxTone('rollTick'), 95);
-
-            for (let i = 0; i < 12; i++) {
-                setTimeout(() => {
-                    const cell = document.getElementById(`diceCell_${i}`);
-                    const face = document.getElementById(`diceFace_${i}`);
-                    const tag = document.getElementById(`diceTag_${i}`);
-                    const dItem = outcome.grid[i];
-
-                    if (cell) cell.classList.remove('rolling');
-                    if (face && dItem) face.innerText = dItem.sym;
-                    if (tag && dItem) tag.innerText = `${dItem.baseMult}x`;
-
-                    if (i === 11) {
-                        clearInterval(rollSoundLoop);
-                        completeDiceRound(outcome, bet, balanceAfterBet);
-                    }
-                }, 420 + (i * 55));
-            }
-        }).catch(() => {
-            isSpinning = false;
-            document.getElementById('btnSpin').disabled = false;
-        });
-    };
-
-    function completeDiceRound(outcome, bet, balanceAfterBet) {
-        db.ref('slot_history').push({
-            uid: currentUID,
-            bet: bet,
-            win: outcome.totalWin,
-            time: Date.now()
-        });
-
-        if (outcome.isWin && outcome.totalWin > 0) {
-            outcome.winPositions.forEach(idx => {
-                const cell = document.getElementById(`diceCell_${idx}`);
-                if (cell) cell.classList.add('win-cell');
-            });
-
-            /* ডাটাবেসে জয়ের টাকা যোগ ও ব্যাংক থেকে সমন্বয় */
-            db.ref(`users/${currentUID}/slotState/balance`).transaction(b => +((parseFloat(b) || 0) + outcome.totalWin).toFixed(2));
-            db.ref('slot_settings/bank').transaction(bank => Math.max(0, (parseFloat(bank) || 0) - outcome.totalWin));
-
-            /* সিঁড়ি বাই সিঁড়ি টাকা যোগ হওয়ার আনন্দদায়ক অ্যানিমেশন শেষে পরবর্তী রাউন্ড */
-            playStepByStepRewardSequence(outcome, balanceAfterBet).then(() => {
-                document.getElementById('uiMessage').innerText = `🏆 দারুণ জয়! মোট ৳${outcome.totalWin} ব্যালেন্সে যুক্ত হয়েছে!`;
-                document.getElementById('uiMessage').style.color = '#4ade80';
-                isSpinning = false;
-                document.getElementById('btnSpin').disabled = false;
-
-                if (isAutoSpinning) {
-                    setTimeout(() => {
-                        if (isAutoSpinning) startDiceRound();
-                    }, 900);
-                }
-            });
-        } else {
-            if (outcome.isNearMiss) {
-                document.getElementById('uiMessage').innerText = "ইশ! মাত্র ১টি ডাইসের জন্য মেগা গুণন মিস!";
-                document.getElementById('uiMessage').style.color = '#fbbf24';
-                playFxTone('nearMiss');
-            } else {
-                document.getElementById('uiMessage').innerText = "আবার রোল করুন, পরের দান আপনার হতে পারে!";
-                document.getElementById('uiMessage').style.color = '#94a3b8';
-            }
-
-            isSpinning = false;
-            document.getElementById('btnSpin').disabled = false;
-
-            if (isAutoSpinning) {
-                setTimeout(() => {
-                    if (isAutoSpinning) startDiceRound();
-                }, 950);
-            }
-        }
-    }
-
-    /* হিস্ট্রি মোডাল */
-    function openHistoryModal() {
-        ensureAudioEngine();
-        document.getElementById('historyModal').style.display = 'flex';
-        const box = document.getElementById('historyListBox');
-        box.innerHTML = `<p style="font-size:11px; color:#94a3b8;">হিস্ট্রি লোড হচ্ছে...</p>`;
-        if (!currentUID) return;
-
-        db.ref('slot_history').orderByChild('uid').equalTo(currentUID).limitToLast(20).once('value', snap => {
-            if (!snap.exists()) {
-                box.innerHTML = `<p style="font-size:11px; color:#94a3b8;">এখনো কোনো খেলার রেকর্ড নেই।</p>`;
-                return;
-            }
-            const rows = [];
-            snap.forEach(c => rows.push(c.val()));
-            rows.reverse();
-            box.innerHTML = rows.map(r => {
-                const isW = (parseFloat(r.win) || 0) > 0;
-                const t = r.time ? new Date(r.time).toLocaleTimeString('bn-BD') : '';
-                return `
-                    <div class="hist-row" style="border-left-color:${isW ? '#22c55e' : '#ef4444'};">
-                        <div>
-                            <b style="color:#fff;">বাজি: ৳${r.bet}</b>
-                            <div style="font-size:9.5px; color:#94a3b8;">${t}</div>
-                        </div>
-                        <b style="color:${isW ? '#4ade80' : '#f87171'};">
-                            ${isW ? `+৳${r.win} জয়` : 'মিস'}
-                        </b>
-                    </div>
-                `;
-            }).join('');
         });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        initTwelveDiceGrid();
-        initBetChipsUI();
-        resolveUserFromEnvironment();
-        setInterval(updateLiveGlobalFeed, 3200);
+        build16GridBoard();
+        initEnvironmentSession();
+        refreshArenaUI();
+        setInterval(rotateLiveFeed, 3400);
     });
+
+    const feedPlayers = ["Sabbir", "Rakib", "Arif", "Mim", "Raju", "Tarek", "Nayan", "Sagor", "Imran", "Mehedi", "Rafi", "Sumon"];
+    function rotateLiveFeed() {
+        const el = document.getElementById('liveTickerText');
+        if (!el) return;
+        const p = feedPlayers[Math.floor(Math.random() * feedPlayers.length)];
+        const isSell = Math.random() > 0.52;
+        el.style.opacity = 0;
+        setTimeout(() => {
+            if (isSell) {
+                const cVal = [150, 300, 500, 800][Math.floor(Math.random() * 4)];
+                el.innerText = `💱 ${p} বিক্রি করেছে ${cVal} কয়েন!`;
+                el.style.color = '#4ade80';
+            } else {
+                const bVal = [100, 200, 500][Math.floor(Math.random() * 3)];
+                el.innerText = `🪙 ${p} যুক্ত করেছে ${bVal} কয়েন`;
+                el.style.color = '#fbbf24';
+            }
+            el.style.opacity = 1;
+        }, 300);
+    }
+
+    function refreshArenaUI() {
+        const coins = Math.max(0, parseFloat(gameState.coins) || 0);
+        const rate = parseFloat(adminConfig.coinRate) || COIN_TO_BDT_RATE;
+        const estBdt = coins * rate;
+        const curTurn = parseFloat(gameState.currentTurnover) || 0;
+        const tgtTurn = parseFloat(gameState.targetTurnover) || 0;
+
+        document.getElementById('uiCoinBalance').innerText = Math.floor(coins);
+        document.getElementById('uiCoinPill').innerText = Math.floor(coins);
+        document.getElementById('uiCoinBdtValue').innerText = `৳ ${estBdt.toFixed(2)}`;
+        document.getElementById('uiTurnoverRatio').innerText = `${Math.floor(curTurn)}/${Math.floor(tgtTurn)}`;
+        document.getElementById('uiCurrentStake').innerText = gameState.stake || 10;
+        document.getElementById('uiActiveMult').innerText = `${gameState.multiplier || 1}x`;
+
+        const pct = tgtTurn > 0 ? Math.min((curTurn / tgtTurn) * 100, 100) : 0;
+        document.getElementById('uiTurnoverProgress').style.width = pct.toFixed(1) + '%';
+        const pctEl = document.getElementById('uiTurnoverPct');
+        pctEl.innerText = pct.toFixed(1) + '%';
+        pctEl.style.color = pct >= 100 ? '#4ade80' : '#cbd5e1';
+
+        const lockBtn = document.getElementById('btnMultLock');
+        const lockIcon = document.getElementById('multLockIcon');
+        const lockLbl = document.getElementById('multLockLabel');
+        if (gameState.multiplierLocked) {
+            lockBtn.classList.add('locked');
+            lockIcon.className = 'fas fa-lock';
+            lockLbl.innerText = `গুণন লক: ${gameState.multiplier}x`;
+        } else {
+            lockBtn.classList.remove('locked');
+            lockIcon.className = 'fas fa-lock-open';
+            lockLbl.innerText = 'গুণন লক: অফ';
+        }
+
+        document.querySelectorAll('.mult-chip').forEach(ch => {
+            const mVal = parseFloat(ch.dataset.mult);
+            ch.classList.toggle('active', mVal === (gameState.multiplier || 1));
+        });
+
+        const repBtn = document.getElementById('btnRepeatStake');
+        if (gameState.repeatStakePinned) {
+            repBtn.classList.add('pinned');
+            repBtn.innerHTML = `<i class="fas fa-thumbtack"></i> বারবার ধরুন: চালু`;
+        } else {
+            repBtn.classList.remove('pinned');
+            repBtn.innerHTML = `<i class="fas fa-thumbtack"></i> বারবার ধরুন: অফ`;
+        }
+    }
+
+    function computeTurnoverForCoins(coinAmount) {
+        if (coinAmount <= 100) return 500;
+        if (coinAmount <= 200) return 900;
+        if (coinAmount <= 500) return 2000;
+        if (coinAmount <= 1000) return 3500;
+        return Math.round(coinAmount * 3.5);
+    }
+
+    // মেইন ব্যালেন্স কেটে কয়েন যুক্ত করা (যেমন ৳500 কাটলে 500 কয়েন)
+    window.buyGameCoins = function(bdtAmount) {
+        if (!currentUID || !currentUserData) return alert("ইউজার ডাটা লোড হয়নি!");
+        if (isRoundRunning || isAutoRunning || isBuyingCoins || isSellingCoins) return;
+        if (!isActiveAccount) {
+            return alert("গেম ঘরে খেলতে হলে আগে মূল অ্যাপ থেকে আপনার অ্যাকাউন্টটি অ্যাক্টিভ করুন।");
+        }
+
+        const amt = Number(bdtAmount);
+        if ((parseFloat(currentUserData.balance) || 0) < amt) {
+            return alert("মেইন ব্যালেন্সে পর্যাপ্ত টাকা নেই!");
+        }
+
+        const rate = parseFloat(adminConfig.coinRate) || COIN_TO_BDT_RATE;
+        const coinsToAdd = Math.floor(amt / rate);
+        const turnAdd = computeTurnoverForCoins(coinsToAdd);
+
+        isBuyingCoins = true;
+        document.querySelectorAll('.btn-buy-coin').forEach(b => b.disabled = true);
+        playGameAudio('step_low', 2);
+
+        db.ref(`users/${currentUID}/balance`).transaction(bal => {
+            const cur = parseFloat(bal) || 0;
+            if (cur < amt) return;
+            return cur - amt;
+        }).then(res => {
+            if (!res.committed) {
+                isBuyingCoins = false;
+                document.querySelectorAll('.btn-buy-coin').forEach(b => b.disabled = false);
+                return alert("মেইন ব্যালেন্স অপর্যাপ্ত!");
+            }
+
+            return db.ref(`users/${currentUID}/coinArenaState`).transaction(st => {
+                const curSt = st || { coins: 0, currentTurnover: 0, targetTurnover: 0, stake: gameState.stake || 10, multiplier: gameState.multiplier || 1 };
+                curSt.coins = (parseFloat(curSt.coins) || 0) + coinsToAdd;
+                curSt.targetTurnover = (parseFloat(curSt.targetTurnover) || 0) + turnAdd;
+                return curSt;
+            }).then(() => {
+                db.ref('slot_transactions').push({
+                    uid: currentUID,
+                    type: 'CoinBuy',
+                    bdtSpent: amt,
+                    coinsAdded: coinsToAdd,
+                    time: Date.now()
+                });
+                isBuyingCoins = false;
+                document.querySelectorAll('.btn-buy-coin').forEach(b => b.disabled = false);
+                document.getElementById('uiStepHeadline').innerText = `৳${amt} কেটে +${coinsToAdd} কয়েন যুক্ত হয়েছে!`;
+                document.getElementById('uiStepSubTicker').innerText = `কয়েন বিক্রয় টার্গেট: ${turnAdd} কয়েন খেলা`;
+            });
+        }).catch(() => {
+            isBuyingCoins = false;
+            document.querySelectorAll('.btn-buy-coin').forEach(b => b.disabled = false);
+            alert("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।");
+        });
+    };
+
+    window.setStakeAmount = function(val) {
+        if (isRoundRunning) return;
+        const clamped = Math.max(MIN_STAKE, Math.min(MAX_STAKE, Number(val) || 10));
+        gameState.stake = clamped;
+        playGameAudio('step_low', 1);
+        document.querySelectorAll('.stake-chip').forEach(btn => {
+            btn.classList.toggle('active', parseInt(btn.innerText.replace('৳', ''), 10) === clamped);
+        });
+        refreshArenaUI();
+        if (currentUID) {
+            db.ref(`users/${currentUID}/coinArenaState/stake`).set(clamped).catch(() => {});
+        }
+    };
+
+    window.stepStake = function(delta) {
+        setStakeAmount((gameState.stake || 10) + delta);
+    };
+
+    window.applyCustomStake = function() {
+        const inp = document.getElementById('customStakeInput');
+        if (!inp) return;
+        const v = parseFloat(inp.value);
+        if (isNaN(v) || v < MIN_STAKE || v > MAX_STAKE) {
+            return alert(`৳${MIN_STAKE} থেকে ৳${MAX_STAKE} এর মধ্যে অ্যামাউন্ট লিখুন!`);
+        }
+        setStakeAmount(v);
+    };
+
+    window.toggleRepeatStake = function() {
+        gameState.repeatStakePinned = !gameState.repeatStakePinned;
+        playGameAudio('mult_lock', 0);
+        refreshArenaUI();
+    };
+
+    window.selectMultiplier = function(multVal) {
+        if (isRoundRunning) return;
+        gameState.multiplier = Number(multVal) || 1;
+        playGameAudio('mult_lock', 1);
+        refreshArenaUI();
+        if (currentUID) {
+            db.ref(`users/${currentUID}/coinArenaState/multiplier`).set(gameState.multiplier).catch(() => {});
+        }
+    };
+
+    window.toggleMultiplierLock = function() {
+        gameState.multiplierLocked = !gameState.multiplierLocked;
+        playGameAudio('mult_lock', 2);
+        refreshArenaUI();
+    };
+
+    window.toggleAutoPlay = function() {
+        if (!currentUID) return alert("ইউজার আইডি পাওয়া যায়নি!");
+        if (!isActiveAccount) {
+            return alert("গেম ঘরে খেলতে হলে আগে মূল অ্যাপ থেকে আপনার অ্যাকাউন্টটি অ্যাক্টিভ করুন।");
+        }
+        const btn = document.getElementById('btnAutoPlay');
+        if (isAutoRunning) {
+            isAutoRunning = false;
+            btn.classList.remove('running');
+            btn.innerHTML = `<i class="fas fa-rotate"></i> অটো`;
+        } else {
+            isAutoRunning = true;
+            btn.classList.add('running');
+            btn.innerHTML = `<i class="fas fa-stop"></i> স্টপ`;
+            if (!isRoundRunning) startGridRound();
+        }
+    };
+
+    // মালিকের লাভ নিশ্চিত করা ও গেম ব্যাংক 3000 এর নিচে থাকলে পেআউট নিয়ন্ত্রণকারী হিসাব
+    function calculateSafePayoutCoins(stakeCoins, multVal) {
+        const bank = parseFloat(adminConfig.bank) || 0;
+        const minBankThreshold = parseFloat(adminConfig.minBankForPayout) || 3000;
+        const maxWinCap = parseFloat(adminConfig.maxWinCoins) || 600;
+        const baseRtp = Math.min(78, Math.max(25, parseFloat(adminConfig.rtp) || 72));
+
+        // গেম ব্যাংক 3000 এর নিচে থাকলে জয়ের সম্ভাবনা ও কয়েন কঠোরভাবে সীমিত রাখা হয়
+        const effectiveWinChance = bank < minBankThreshold ? Math.min(baseRtp, 28) : baseRtp;
+        const won = (Math.random() * 100) <= effectiveWinChance;
+        if (!won) return { isWin: false, coins: 0 };
+
+        // গুণন লক সক্রিয় থাকলে কয়েন রিটার্ন আরও সুরক্ষিত রাখা হয়
+        const lockFactor = gameState.multiplierLocked ? 0.65 : 1.0;
+        const rawReturn = stakeCoins * (0.75 + Math.random() * 1.15) * (1 + (multVal - 1) * 0.14) * lockFactor;
+
+        // সবসময় মালিকের লাভ বজায় রাখার সর্বোচ্চ সীমা (স্টেকের ৮৫% এর মধ্যে রাখা যাতে হাউস সবসময় লাভবান থাকে)
+        const houseSafeCap = stakeCoins * 0.85;
+        const bankSafeCap = bank < minBankThreshold ? Math.max(0.5, stakeCoins * 0.5) : bank * 0.08;
+
+        let finalCoins = Math.min(rawReturn, houseSafeCap, bankSafeCap, maxWinCap);
+        // পয়সা/ভগ্নাংশের মতো ০.৩০, ০.৫০, ০.৬০ কয়েন/ইউনিটে সুন্দরভাবে সাজানো
+        const paiseSteps = [0.3, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5];
+        const pickedStep = paiseSteps[Math.floor(Math.random() * paiseSteps.length)];
+        finalCoins = Math.max(0.3, Number((Math.min(finalCoins, houseSafeCap) || pickedStep).toFixed(2)));
+
+        if (bank < minBankThreshold && finalCoins > stakeCoins * 0.6) {
+            finalCoins = Number((stakeCoins * 0.5).toFixed(2));
+        }
+
+        return { isWin: true, coins: finalCoins };
+    }
+
+    // ধাপে ধাপে সিঁড়ি-অ্যানিমেশন ও সুরসহ কয়েন যুক্ত করা (একবারে না দিয়ে ধারাবাহিক যোগ)
+    function animateSteppedCoinAddition(totalCoinsToAdd, onComplete) {
+        clearInterval(stepTickerTimer);
+        const totalSteps = Math.max(4, Math.min(14, Math.ceil(totalCoinsToAdd * 4)));
+        const incrementPerStep = totalCoinsToAdd / totalSteps;
+        let currentStep = 0;
+        let accumulatedShown = 0;
+
+        const headlineEl = document.getElementById('uiStepHeadline');
+        const tickerEl = document.getElementById('uiStepSubTicker');
+
+        stepTickerTimer = setInterval(() => {
+            currentStep++;
+            accumulatedShown = currentStep >= totalSteps
+                ? totalCoinsToAdd
+                : Number((incrementPerStep * currentStep).toFixed(2));
+
+            const paiseVal = Math.round(accumulatedShown * 100);
+            if (currentStep <= 5) {
+                playGameAudio('step_low', currentStep);
+            } else {
+                playGameAudio('step_high', currentStep);
+            }
+
+            headlineEl.innerText = `ধাপে ধাপে যুক্ত হচ্ছে: +${accumulatedShown.toFixed(2)} কয়েন`;
+            tickerEl.innerText = `ধাপ ${currentStep}/${totalSteps} • সমপরিমাণ ${paiseVal} পয়সা মানের কয়েন গণনা চলছে`;
+
+            if (currentStep >= totalSteps) {
+                clearInterval(stepTickerTimer);
+                if (typeof onComplete === 'function') onComplete();
+            }
+        }, 170);
+    }
+
+    window.startGridRound = function() {
+        if (!currentUID || isRoundRunning || isBuyingCoins || isSellingCoins) return;
+        if (!isActiveAccount) {
+            if (isAutoRunning) toggleAutoPlay();
+            return alert("গেম ঘরে খেলতে হলে আগে মূল অ্যাপ থেকে আপনার অ্যাকাউন্টটি অ্যাক্টিভ করুন।");
+        }
+
+        const stake = Number(gameState.stake) || 10;
+        const mult = Number(gameState.multiplier) || 1;
+        const currentCoins = parseFloat(gameState.coins) || 0;
+
+        if (currentCoins < stake) {
+            if (isAutoRunning) toggleAutoPlay();
+            return alert("আপনার কয়েন ব্যালেন্স কম! আগে কয়েন কিনুন।");
+        }
+
+        isRoundRunning = true;
+        document.getElementById('btnSpinPlay').disabled = true;
+        document.querySelectorAll('.grid-cell').forEach(c => c.classList.remove('cell-hit', 'spinning-cell'));
+        document.getElementById('uiStepHeadline').innerText = `১৬-ঘর ও ${mult}x গুণন ঘুরছে...`;
+        document.getElementById('uiStepSubTicker').innerText = `ধরা কয়েন: ${stake}`;
+
+        db.ref(`users/${currentUID}/coinArenaState`).transaction(st => {
+            if (!st || (parseFloat(st.coins) || 0) < stake) return;
+            st.coins = (parseFloat(st.coins) || 0) - stake;
+            if ((parseFloat(st.targetTurnover) || 0) > 0) {
+                st.currentTurnover = (parseFloat(st.currentTurnover) || 0) + stake;
+            }
+            return st;
+        }).then(txRes => {
+            if (!txRes.committed) {
+                isRoundRunning = false;
+                document.getElementById('btnSpinPlay').disabled = false;
+                if (isAutoRunning) toggleAutoPlay();
+                return alert("কয়েন ব্যালেন্স পর্যাপ্ত নয়!");
+            }
+
+            // গেম ব্যাংকে স্টেক যুক্ত করা
+            db.ref('slot_settings/bank').transaction(b => (parseFloat(b) || 0) + stake).catch(() => {});
+
+            const outcome = calculateSafePayoutCoins(stake, mult);
+            const hitIndices = [];
+            while (hitIndices.length < (outcome.isWin ? 4 : 2)) {
+                const idx = Math.floor(Math.random() * GRID_CELL_COUNT);
+                if (!hitIndices.includes(idx)) hitIndices.push(idx);
+            }
+
+            let shuffleTick = 0;
+            for (let i = 0; i < GRID_CELL_COUNT; i++) {
+                document.getElementById(`gCell_${i}`).classList.add('spinning-cell');
+            }
+
+            const spinAnimInterval = setInterval(() => {
+                shuffleTick++;
+                playGameAudio('spin', shuffleTick);
+                for (let i = 0; i < GRID_CELL_COUNT; i++) {
+                    const pick = GRID_ICONS[Math.floor(Math.random() * GRID_ICONS.length)];
+                    document.getElementById(`gSym_${i}`).innerText = pick.sym;
+                    document.getElementById(`gTag_${i}`).innerText = `${(pick.mult * mult).toFixed(1)}x`;
+                }
+            }, 95);
+
+            setTimeout(() => {
+                clearInterval(spinAnimInterval);
+                for (let i = 0; i < GRID_CELL_COUNT; i++) {
+                    const cell = document.getElementById(`gCell_${i}`);
+                    cell.classList.remove('spinning-cell');
+                    if (hitIndices.includes(i)) {
+                        cell.classList.add('cell-hit');
+                    }
+                }
+
+                if (outcome.isWin && outcome.coins > 0) {
+                    const winCoins = outcome.coins;
+                    animateSteppedCoinAddition(winCoins, () => {
+                        db.ref(`users/${currentUID}/coinArenaState/coins`).transaction(c => (parseFloat(c) || 0) + winCoins);
+                        db.ref('slot_settings/bank').transaction(b => Math.max(0, (parseFloat(b) || 0) - winCoins));
+                        db.ref('slot_history').push({
+                            uid: currentUID,
+                            stakeCoins: stake,
+                            multiplier: mult,
+                            winCoins: winCoins,
+                            time: Date.now()
+                        });
+
+                        document.getElementById('uiStepHeadline').innerText = `🎉 মোট +${winCoins.toFixed(2)} কয়েন যুক্ত হয়েছে!`;
+                        document.getElementById('uiStepSubTicker').innerText = `বিক্রয় বাজারে গিয়ে কয়েন বিক্রি করতে পারেন`;
+                        finishRoundCleanup();
+                    });
+                } else {
+                    playGameAudio('miss', 0);
+                    db.ref('slot_history').push({
+                        uid: currentUID,
+                        stakeCoins: stake,
+                        multiplier: mult,
+                        winCoins: 0,
+                        time: Date.now()
+                    });
+                    document.getElementById('uiStepHeadline').innerText = "এই রাউন্ডে কয়েন মেলেনি, আবার চেষ্টা করুন!";
+                    document.getElementById('uiStepSubTicker').innerText = `বর্তমান গুণন: ${mult}x`;
+                    finishRoundCleanup();
+                }
+            }, 1050);
+        }).catch(() => {
+            finishRoundCleanup();
+            alert("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।");
+        });
+    };
+
+    function finishRoundCleanup() {
+        isRoundRunning = false;
+        document.getElementById('btnSpinPlay').disabled = false;
+        if (isAutoRunning) {
+            setTimeout(() => {
+                if (isAutoRunning && !isRoundRunning) startGridRound();
+            }, 950);
+        }
+    }
+
+    // কয়েন বিক্রয় বাজার (কয়েন বিক্রি করে মেইন ব্যালেন্সে টাকা নেওয়া)
+    window.openCoinMarketModal = function() {
+        if (!currentUID) return alert("ইউজার আইডি পাওয়া যায়নি!");
+        if (isRoundRunning || isAutoRunning) return alert("রাউন্ড চলাকালীন কয়েন বিক্রি করা যাবে না!");
+        const coins = Math.floor(parseFloat(gameState.coins) || 0);
+        const rate = parseFloat(adminConfig.coinRate) || COIN_TO_BDT_RATE;
+        document.getElementById('modalCurrentCoins').innerText = coins;
+        document.getElementById('modalCoinEstBdt').innerText = `1 কয়েন = ৳${rate} • মোট: ৳${(coins * rate).toFixed(2)}`;
+        document.getElementById('sellCoinAmountInput').value = coins > 0 ? coins : '';
+        updateSellCoinPreview();
+        document.getElementById('coinMarketModal').classList.add('open');
+    };
+
+    window.closeCoinMarketModal = function() {
+        document.getElementById('coinMarketModal').classList.remove('open');
+    };
+
+    window.updateSellCoinPreview = function() {
+        const val = Math.max(0, parseFloat(document.getElementById('sellCoinAmountInput').value) || 0);
+        const rate = parseFloat(adminConfig.coinRate) || COIN_TO_BDT_RATE;
+        document.getElementById('sellCoinPreviewLine').innerText = `পাবেন: ৳ ${(val * rate).toFixed(2)}`;
+    };
+
+    window.confirmSellCoins = function() {
+        if (!currentUID || isSellingCoins) return;
+        const sellQty = Math.floor(parseFloat(document.getElementById('sellCoinAmountInput').value) || 0);
+        if (sellQty <= 0) return alert("বিক্রির জন্য সঠিক কয়েন সংখ্যা লিখুন!");
+
+        const curTurn = parseFloat(gameState.currentTurnover) || 0;
+        const tgtTurn = parseFloat(gameState.targetTurnover) || 0;
+        if (tgtTurn > 0 && curTurn < tgtTurn) {
+            return alert(`কয়েন বিক্রয় আনলক করতে আরও ${Math.ceil(tgtTurn - curTurn)} কয়েন খেলতে হবে!`);
+        }
+
+        const rate = parseFloat(adminConfig.coinRate) || COIN_TO_BDT_RATE;
+        const payoutBdt = Number((sellQty * rate).toFixed(2));
+
+        isSellingCoins = true;
+        const btn = document.getElementById('btnConfirmSellCoins');
+        btn.disabled = true;
+        btn.innerText = "বিক্রি হচ্ছে...";
+
+        let soldActual = 0;
+        db.ref(`users/${currentUID}/coinArenaState`).transaction(st => {
+            if (!st) return;
+            const avail = parseFloat(st.coins) || 0;
+            if (avail < sellQty) return;
+            if ((parseFloat(st.targetTurnover) || 0) > 0 && (parseFloat(st.currentTurnover) || 0) < (parseFloat(st.targetTurnover) || 0)) {
+                return;
+            }
+            soldActual = sellQty;
+            st.coins = Number((avail - sellQty).toFixed(2));
+            if (st.coins <= 0.01) {
+                st.coins = 0;
+                st.currentTurnover = 0;
+                st.targetTurnover = 0;
+            }
+            return st;
+        }).then(res => {
+            if (!res.committed || soldActual <= 0) {
+                isSellingCoins = false;
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-check-circle"></i> কয়েন বিক্রি করে টাকা নিন`;
+                return alert("পর্যাপ্ত কয়েন নেই বা টার্নওভার পূর্ণ হয়নি!");
+            }
+
+            const cashToCredit = Number((soldActual * rate).toFixed(2));
+            return db.ref(`users/${currentUID}/balance`).transaction(bal => (parseFloat(bal) || 0) + cashToCredit).then(() => {
+                db.ref('slot_transactions').push({
+                    uid: currentUID,
+                    type: 'CoinSell',
+                    coinsSold: soldActual,
+                    bdtCredited: cashToCredit,
+                    time: Date.now()
+                });
+                isSellingCoins = false;
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-check-circle"></i> কয়েন বিক্রি করে টাকা নিন`;
+                closeCoinMarketModal();
+                alert(`✅ সফল! ${soldActual} কয়েন বিক্রি করে ৳${cashToCredit.toFixed(2)} আপনার মেইন ব্যালেন্সে যুক্ত হয়েছে।`);
+            });
+        }).catch(() => {
+            isSellingCoins = false;
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fas fa-check-circle"></i> কয়েন বিক্রি করে টাকা নিন`;
+            alert("বিক্রয় প্রক্রিয়ায় সমস্যা হয়েছে!");
+        });
+    };
 </script>
 </body>
 </html>
